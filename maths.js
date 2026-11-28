@@ -245,6 +245,144 @@ async function pbSolucion(p) {
   })));
 }
 
+// ---------- Révision « Cálculo » (28 nov. 2026) : séries de calculs, sans retenue ----------
+const MOT_OP = (op) => (op === "+" ? "más" : "menos");
+const SIGNE_OP = (op) => (op === "+" ? "+" : "−");
+// genre : « unites » (32 + 5), « dizaines » (40 + 30), « deux » (57 − 24). Jamais de retenue, jamais de résultat à 1 chiffre.
+function calculSerie(genre) {
+  const op = Math.random() < .5 ? "+" : "-";
+  let a, b;
+  if (genre === "unites") {
+    const d = hasard(1, 8);
+    if (op === "+") { const u = hasard(0, 7); a = d * 10 + u; b = hasard(1, 9 - u); }
+    else { const u = hasard(2, 9); a = d * 10 + u; b = hasard(1, u); }
+  } else if (genre === "dizaines") {
+    if (op === "+") { const x = hasard(1, 8); a = x * 10; b = hasard(1, 9 - x) * 10; }
+    else { const x = hasard(3, 9); a = x * 10; b = hasard(1, x - 1) * 10; }
+  } else [a, b] = op === "+" ? nombresSuma() : nombresResta();
+  return { op, a, b, r: op === "+" ? a + b : a - b };
+}
+const enMots = (c) => `${c.a} ${MOT_OP(c.op)} ${c.b}`;
+function pointsSerie(n, i) {
+  const p = document.createElement("div"); p.className = "points"; p.setAttribute("aria-hidden", "true");
+  p.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? "fait" : k === i ? "ici" : ""}"></i>`).join("");
+  return p;
+}
+function paveChiffres() {
+  const pave = document.createElement("div"); pave.className = "pave";
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach((i) => { const b = document.createElement("button"); b.textContent = i; pave.append(b); });
+  return pave;
+}
+
+// ---- Étape « Serie » : n calculs en ligne ; il tape les dizaines puis les unités. Une erreur montre les palitos. ----
+async function serie(e) {
+  const n = e.n || 4;
+  for (let i = 0; i < n; i++) {
+    const c = calculSerie(e.genre);
+    vider();
+    const ligne = document.createElement("div"); ligne.className = "calcul";
+    ligne.innerHTML = `<span>${c.a}</span><span class="op">${SIGNE_OP(c.op)}</span><span>${c.b}</span><span>=</span><span class="cases-r"><span></span><span></span></span>`;
+    const cells = [...ligne.querySelectorAll(".cases-r span")];
+    const aide = document.createElement("div"); aide.className = "aide-palitos";
+    const pave = paveChiffres();
+    scene.append(pointsSerie(n, i), ligne, aide, pave);
+    const chiffres = [Math.floor(c.r / 10), c.r % 10];
+    const [da, ua, db, ub] = [Math.floor(c.a / 10), c.a % 10, Math.floor(c.b / 10), c.b % 10];
+    const plus = c.op === "+";
+    const aides = [
+      { svg: () => svgPalitos(plus ? da + db : da, { barres: plus ? 0 : db }), voix: `Las decenas: ${da} ${MOT_OP(c.op)} ${db}.` },
+      { svg: () => svgPalitos(plus ? ua + ub : ua, { barres: plus ? 0 : ub }), voix: `Las unidades: ${ua} ${MOT_OP(c.op)} ${ub}.` },
+    ];
+    const g = garde([pave]);
+    g.ouvrir(consigneSuite(e.consigne, () => direSuite([[e.voz || e.consigne, "es-ES"], [enMots(c), "es-ES", .85]]), () => dire(enMots(c), "es-ES", .85), i === 0));
+    let k = 0; cells[0].classList.add("suivant");
+    await new Promise((fini) => pave.querySelectorAll("button").forEach((b) => b.onclick = async () => {
+      if (!g.peut() || k >= 2) return;
+      if (+b.textContent === chiffres[k]) {
+        g.reponse(true); sonTouche();
+        cells[k].textContent = b.textContent; cells[k].classList.remove("suivant"); cells[k].classList.add("rempli"); aide.innerHTML = "";
+        k++;
+        if (k < 2) cells[k].classList.add("suivant");
+        else { sonBien(); await dire(`${enMots(c)}, igual a ${c.r}.`); await attendre(300); fini(); }
+      } else {
+        rate(e, "mates", e.genre || "calculo");
+        aide.innerHTML = aides[k].svg();
+        g.reponse(false, dire(aides[k].voix + (plus ? " Cuenta todos los palitos." : " Cuenta los palitos que no están tachados.")));
+      }
+    }));
+  }
+}
+
+// ---- Étape « Signo » : ¿suma o resta ? Le mot-clé est souligné (entre *étoiles* dans le texte). ----
+const PHRASES_SIGNE = [
+  { t: "Dorian tenía 35 cromos. *Regala* 12 a su amigo. ¿Cuántos le quedan?", op: "-", pourquoi: "Regala: al final tiene menos. Es una resta." },
+  { t: "En el autobús hay 24 niños. *Suben* 13 más. ¿Cuántos hay ahora?", op: "+", pourquoi: "Suben más niños: al final hay más. Es una suma." },
+  { t: "Mamá compra 46 manzanas. Se *comen* 21. ¿Cuántas quedan?", op: "-", pourquoi: "Se comen manzanas: quedan menos. Es una resta." },
+  { t: "Dorian tiene 32 canicas. Su abuela le *da* 15 más. ¿Cuántas tiene?", op: "+", pourquoi: "Le dan más canicas: al final tiene más. Es una suma." },
+  { t: "En el árbol hay 58 pájaros. *Se van* 23. ¿Cuántos quedan?", op: "-", pourquoi: "Se van pájaros: quedan menos. Es una resta." },
+  { t: "En la clase hay 12 niñas y 14 niños. ¿Cuántos hay *en total*?", op: "+", pourquoi: "En total: juntamos todo. Es una suma." },
+  { t: "Pedro tenía 67 euros. *Gasta* 25. ¿Cuánto dinero le queda?", op: "-", pourquoi: "Gasta dinero: le queda menos. Es una resta." },
+  { t: "En la granja hay 41 gallinas. *Llegan* 16 más. ¿Cuántas hay ahora?", op: "+", pourquoi: "Llegan más gallinas: al final hay más. Es una suma." },
+];
+async function signo(e) {
+  const choix = [...melange(PHRASES_SIGNE.filter((x) => x.op === "+")).slice(0, 2), ...melange(PHRASES_SIGNE.filter((x) => x.op === "-")).slice(0, 2)];
+  const liste = melange(choix).slice(0, e.n || 4);
+  for (const [i, ph] of liste.entries()) {
+    vider();
+    const t = document.createElement("p"); t.className = "phrase"; t.innerHTML = ph.t.replace(/\*(.+?)\*/g, "<b>$1</b>");
+    const zone = document.createElement("div"); zone.className = "signes";
+    zone.innerHTML = `<button data-op="+" aria-label="Sumar">+<small>sumar</small></button><button data-op="-" aria-label="Restar">−<small>restar</small></button>`;
+    const boutons = [...zone.children];
+    scene.append(pointsSerie(liste.length, i), t, zone);
+    const texte = ph.t.replace(/\*/g, "");
+    const g = garde(boutons);
+    g.ouvrir(consigneSuite(e.consigne, () => direSuite([["¿Suma o resta? Escucha.", "es-ES"], [texte, "es-ES", .85]]), () => dire(texte, "es-ES", .85), i === 0));
+    const bonne = boutons.find((b) => b.dataset.op === ph.op);
+    let finie = false;
+    await new Promise((fini) => boutons.forEach((b) => b.addEventListener("click", async () => {
+      if (!g.peut() || finie) return;
+      if (b === bonne) { finie = true; g.reponse(true); b.classList.add("bonne"); sonBien(); await dire(ph.pourquoi); await attendre(300); fini(); }
+      else { montrer(bonne); rate(e, "mates", "sumar/restar"); g.reponse(false, dire(ph.pourquoi)); }
+    })));
+  }
+}
+
+// ---- Étape « Verifica » : ¿es verdad? Un calcul déjà fait, juste ou faux (faux de 1 ou de 10, comme les erreurs de cahier). ----
+async function verifica(e) {
+  const n = e.n || 4;
+  const vrais = melange(Array.from({ length: n }, (_, i) => i % 2 === 0));
+  for (let i = 0; i < n; i++) {
+    const c = calculSerie("deux");
+    const vrai = vrais[i];
+    let montre = c.r;
+    if (!vrai) { const ecarts = [10, -10, 1, -1].filter((x) => c.r + x >= 10 && c.r + x <= 99); montre = c.r + choisir(ecarts); }
+    vider();
+    const eg = document.createElement("p"); eg.className = "egal";
+    eg.innerHTML = `${c.a} ${SIGNE_OP(c.op)} ${c.b} = <span class="res-v">${montre}</span>`;
+    const boutons = document.createElement("div"); boutons.className = "boutons";
+    const si = bouton("Sí", "vert"); si.insertAdjacentHTML("afterbegin", ICONES.ok);
+    const no = bouton("No", "clair"); no.insertAdjacentHTML("afterbegin", ICONES.croix);
+    boutons.append(si, no);
+    scene.append(pointsSerie(n, i), eg, boutons);
+    const lu = `${enMots(c)}, igual a ${montre}`;
+    const g = garde([si, no]);
+    g.ouvrir(consigneSuite(e.consigne, () => direSuite([["¿Es verdad?", "es-ES"], [lu, "es-ES", .85]]), () => dire(lu, "es-ES", .85), i === 0));
+    const bonne = vrai ? si : no;
+    const corriger = () => { if (!vrai) { const r = eg.querySelector(".res-v"); r.textContent = c.r; r.classList.add("corrige"); } };
+    let finie = false;
+    await new Promise((fini) => [si, no].forEach((b) => b.addEventListener("click", async () => {
+      if (!g.peut() || finie) return;
+      if (b === bonne) { finie = true; g.reponse(true); sonBien(); corriger(); await dire(vrai ? `¡Sí! ${enMots(c)} es ${c.r}.` : `¡Bien visto! No es ${montre}: ${enMots(c)} es ${c.r}.`); await attendre(400); fini(); }
+      else { montrer(bonne); rate(e, "mates", "verdad"); g.reponse(false, dire(vrai ? `Sí es verdad: ${enMots(c)} es ${c.r}.` : `Mira bien: ${enMots(c)} es ${c.r}, no ${montre}.`)); }
+    })));
+  }
+}
+
+// ---- Étape « Columnas » : n calculs posés (l'écran des problèmes : unités, puis dizaines). ----
+async function columnas(e) {
+  for (let i = 0; i < (e.n || 3); i++) await pbColumnas(calculSerie("deux"));
+}
+
 // ---- La leçon de maths (nouvelle à chaque ouverture) ----
 (function () {
   const p1 = nouveauProbleme("-"), p2 = nouveauProbleme("+");
@@ -265,6 +403,27 @@ async function pbSolucion(p) {
       ] },
       { type: "cuaderno", consigne: "Escribe en tu cuaderno", voz: "Copia las dos operaciones en tu cuaderno, en columnas, como en la ficha.",
         items: [p1, p2].map((p) => ({ nom: `${p.a} ${sym(p)} ${p.b} = ${p.r}` })) },
+    ],
+  };
+})();
+
+// ---- La révision « Cálculo » (nouvelle à chaque ouverture, sans examen : à cocher quand on veut) ----
+(function () {
+  const cahier = Array.from({ length: 4 }, (_, i) => calculSerie("deux")).map((c) => ({ texte: `${c.a} ${SIGNE_OP(c.op)} ${c.b} =`, nom: String(c.r) }));
+  LECONS["ma-calculo"] = {
+    titre: "Mates · Cálculo",
+    court: "Mates · cálculo",
+    sujet: "Sumas y restas sin llevar (repaso)",
+    langue: "es-ES",
+    cromos: [],
+    etapes: [
+      { type: "serie", genre: "unites", n: 4, consigne: "Calcula", voz: "Calcula. Solo cambian las unidades." },
+      { type: "serie", genre: "dizaines", n: 4, consigne: "Calcula con decenas", voz: "Ahora con decenas: paquetes de diez." },
+      { type: "serie", genre: "deux", n: 4, consigne: "Calcula", voz: "Ahora con números de dos cifras." },
+      { type: "signo", n: 4, consigne: "¿Suma o resta?" },
+      { type: "verifica", n: 4, consigne: "¿Es verdad?" },
+      { type: "columnas", n: 2 },
+      { type: "cuaderno", corrige: true, consigne: "En tu cuaderno", voz: "Copia estas cuatro operaciones en tu cuaderno, en columnas, y resuélvelas.", items: cahier },
     ],
   };
 })();

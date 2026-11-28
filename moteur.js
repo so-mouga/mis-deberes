@@ -9,7 +9,9 @@ $("pause").innerHTML = ICONES.pause;
 $("redire").innerHTML = ICONES.hautparleur;
 $("finBandeau").textContent = L.titre;
 
-const FAIRE = { descubre, toca, elige, vrai, letras, papa, cuaderno, palitos, problema };
+const FAIRE = { descubre, toca, elige, vrai, letras, papa, cuaderno, palitos, problema, serie, signo, verifica, columnas };
+// Les étapes de la révision de maths (maths.js) : leurs icônes du chemin (28 nov. 2026).
+Object.assign(Deberes.ICONE, { serie: "calcul", signo: "question", verifica: "ok", columnas: "calcul" });
 const ETAPES = [...L.etapes, { type: "fin" }];
 $("chemin").innerHTML = ETAPES.map((e) => `<span class="case" role="img" aria-label="${Deberes.nomEtape(e)}" title="${Deberes.nomEtape(e)}">${ICONES[Deberes.ICONE[e.type]]}</span>`).join("");
 const cases = [...$("chemin").children];
@@ -368,7 +370,11 @@ async function cuaderno(e) {
   const items = e.tirage ? melange(e.items).slice(0, e.tirage) : e.items;
   vider();
   let cahier;
-  if (e.dictee) {
+  if (e.corrige) {
+    // Operaciones à faire sur papier : le résultat est caché ; l'adulte le découvre pour corriger.
+    cahier = document.createElement("ul"); cahier.className = "dictee ops";
+    items.forEach((it) => { const li = document.createElement("li"); li.innerHTML = `<span class="op-cahier">${it.texte}</span><span class="trait"></span>`; cahier.append(li); });
+  } else if (e.dictee) {
     // Dictado : l'appli dit le mot, Dorian l'écrit sans modèle ; l'adulte découvre la solution pour comparer.
     cahier = document.createElement("ul"); cahier.className = "dictee";
     items.forEach((it) => {
@@ -386,9 +392,9 @@ async function cuaderno(e) {
     cahier = document.createElement("div"); cahier.className = "cahier" + (items.length > 4 ? " trois" : "");
     items.forEach((it) => cahier.append(cromo(it)));
   }
-  const note = document.createElement("p"); note.className = "note"; note.textContent = e.dictee ? "Escríbelo sin mirar." : "Despacio y con letra bonita.";
+  const note = document.createElement("p"); note.className = "note"; note.textContent = e.corrige ? "En columnas, como en la ficha." : e.dictee ? "Escríbelo sin mirar." : "Despacio y con letra bonita.";
   let voir = null;
-  if (e.dictee) {
+  if (e.dictee || e.corrige) {
     voir = document.createElement("button"); voir.className = "voir";
     voir.innerHTML = `${ICONES.oeil}<span>Para el adulto: ver la solución</span>`;
     voir.addEventListener("click", () => {
@@ -399,13 +405,14 @@ async function cuaderno(e) {
   const fait = bouton("¡Hecho!", "vert"); fait.insertAdjacentHTML("afterbegin", ICONES.ok); fait.style.marginTop = "auto";
   // « ¡Hecho! » se remplit comme une jauge, le temps réel d'écrire (environ 8 s par mot), puis s'active.
   fait.classList.add("jauge", "attente");
-  const dureeEcriture = items.length * 8000 * LENT;
+  const dureeEcriture = items.length * (e.corrige ? 15000 : 8000) * LENT; // une opération en colonnes prend plus de temps qu'un mot
   fait.style.setProperty("--duree", dureeEcriture + "ms");
   requestAnimationFrame(() => fait.classList.add("remplit"));
   setTimeout(() => fait.classList.remove("attente"), dureeEcriture);
   scene.append(...[cahier, note, voir, fait].filter(Boolean));
   // Dictado : chaque mot, puis un temps pour l'écrire.
-  if (e.dictee) consigne(e.consigne, async () => { await dire(e.voz, "es-ES"); for (const i of items) { await dire(i.voz || i.nom, LANGUE, .7); await attendre(4000 * LENT); } });
+  if (e.corrige) consigne(e.consigne, () => dire(e.voz));
+  else if (e.dictee) consigne(e.consigne, async () => { await dire(e.voz, "es-ES"); for (const i of items) { await dire(i.voz || i.nom, LANGUE, .7); await attendre(4000 * LENT); } });
   else consigne(e.consigne, () => direSuite([[e.voz, "es-ES"], [items.map((i) => i.nom).join(". "), LANGUE, .7]]));
   await new Promise((ok) => fait.addEventListener("click", () => { if (!fait.classList.contains("attente")) ok(); }));
   sonBien();
