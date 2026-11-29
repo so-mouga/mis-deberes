@@ -37,35 +37,43 @@
 
   // ---- Les 4 mondes : chemin, trésor, obstacle, passage spécial ----
   const MONDES = {
-    mar:      { nom: "el mar", titre: "¡El mar!", item: "perlas", couleur: "#FFFFFF", bord: "#9FC2F0", ciel: ["#6CC4F5", "#CFE8FF"], colline: "#9FD3F7", sol: "#3F8FD8", bande: "#7FC0F0", cote: "#F2D58A", touffe: "#D9B45A", obst: "coral", passage: "tunel" },
-    selva:    { nom: "la selva", titre: "¡La selva!", item: "frutas", couleur: "#F08A1C", bord: "#2E9E57", ciel: ["#A8E6C0", "#E9FBEF"], colline: "#8FD3A5", sol: "#B98A5A", bande: "#D9B07E", cote: "#3BA548", touffe: "#2B7F3A", obst: "tronco", passage: "puente" },
-    polos:    { nom: "los polos", titre: "¡Los polos!", item: "cristales", couleur: "#7FD6E8", bord: "#3E6E99", ciel: ["#C9D6FF", "#F1F5FF"], colline: "#C9C1EE", sol: "#A9D2F2", bande: "#FFFFFF", cote: "#FFFFFF", touffe: "#BFD4F0", obst: "hielo", passage: "tobogan" },
-    gigantes: { nom: "el mundo de los gigantes", titre: "¡Los gigantes!", item: "gemas", couleur: "#E0453F", bord: "#A82B26", ciel: ["#FFD38A", "#FFF1CF"], colline: "#E9A86A", sol: "#D9B45A", bande: "#EFD08A", cote: "#B98A3A", touffe: "#8A6428", obst: "roca", passage: "canon" },
+    mar:      { nom: "el mar", titre: "¡El mar!", item: "perlas", couleur: "#FFFFFF", bord: "#9FC2F0", ciel: ["#6CC4F5", "#CFE8FF"], colline: "#9FD3F7", sol: "#3F8FD8", bande: "#7FC0F0", cote: "#F2D58A", touffe: "#D9B45A", obst: "coral", passage: "tunel", bienvenueFr: "Bienvenue dans la mer !", itemFr: "des perles" },
+    selva:    { nom: "la selva", titre: "¡La selva!", item: "frutas", couleur: "#F08A1C", bord: "#2E9E57", ciel: ["#A8E6C0", "#E9FBEF"], colline: "#8FD3A5", sol: "#B98A5A", bande: "#D9B07E", cote: "#3BA548", touffe: "#2B7F3A", obst: "tronco", passage: "puente", bienvenueFr: "Bienvenue dans la jungle !", itemFr: "des fruits" },
+    polos:    { nom: "los polos", titre: "¡Los polos!", item: "cristales", couleur: "#7FD6E8", bord: "#3E6E99", ciel: ["#C9D6FF", "#F1F5FF"], colline: "#C9C1EE", sol: "#A9D2F2", bande: "#FFFFFF", cote: "#FFFFFF", touffe: "#BFD4F0", obst: "hielo", passage: "tobogan", bienvenueFr: "Bienvenue aux pôles !", itemFr: "des cristaux" },
+    gigantes: { nom: "el mundo de los gigantes", titre: "¡Los gigantes!", item: "gemas", couleur: "#E0453F", bord: "#A82B26", ciel: ["#FFD38A", "#FFF1CF"], colline: "#E9A86A", sol: "#D9B45A", bande: "#EFD08A", cote: "#B98A3A", touffe: "#8A6428", obst: "roca", passage: "canon", bienvenueFr: "Bienvenue chez les géants !", itemFr: "des pierres précieuses" },
   };
   const TOUR = ["mar", "selva", "polos", "gigantes"];
   const PASSAGES = {
-    tunel:   { nom: "¡El túnel de coral!", voix: "¡El túnel de coral! ¡Cuántas perlas!" },
-    puente:  { nom: "¡El puente de lianas!", voix: "¡El puente de lianas! ¡Cuidado, que se mueve!" },
-    tobogan: { nom: "¡Tobogán de hielo!", voix: "¡El tobogán de hielo! ¡Wiiii!" },
-    canon:   { nom: "¡El cañón de los gigantes!", voix: "¡El cañón de los gigantes! ¡Mira los huevos gigantes!" },
+    tunel:   { nom: "¡El túnel de coral!", voix: "¡El túnel de coral! ¡Cuántas perlas!", voixFr: "Le tunnel de corail ! Que de perles !" },
+    puente:  { nom: "¡El puente de lianas!", voix: "¡El puente de lianas! ¡Cuidado, que se mueve!", voixFr: "Le pont de lianes ! Attention, il bouge !" },
+    tobogan: { nom: "¡Tobogán de hielo!", voix: "¡El tobogán de hielo! ¡Wiiii!", voixFr: "Le toboggan de glace ! Wiiii !" },
+    canon:   { nom: "¡El cañón de los gigantes!", voix: "¡El cañón de los gigantes! ¡Mira los huevos gigantes!", voixFr: "Le canyon des géants ! Regarde les œufs géants !" },
   };
 
   // ---- Chaque animal a un pouvoir (7 familles) ----
   const FAMILLES = {
-    aimant:   { n: [1, 8, 16], txt: "Atrapa tesoros", voix: "¡Atrapa los tesoros de los otros caminos!" },
-    casseur:  { n: [9, 11, 15, 18], txt: "Rompe obstáculos", voix: "¡Rompe todos los obstáculos! ¡Crac!" },
-    rapide:   { n: [2, 6, 10, 17], txt: "Corre muy rápido", voix: "¡Es el más rápido!" },
-    carapace: { n: [5], txt: "Rebota: ¡clonc!", voix: "¡Con su caparazón, rebota en todo! ¡Clonc!" },
-    sauteur:  { n: [4, 12, 14], txt: "Salta solo", voix: "¡Salta solo por encima de los obstáculos!" },
-    geant:    { n: [3, 13], txt: "Surfea las olas", voix: "¡Coge las olas y recoge los tres caminos!" },
-    double:   { n: [7], txt: "Tesoros dobles", voix: "Va despacito… ¡pero cada tesoro vale dos!" },
+    aimant:   { n: [1, 8, 16], txt: "Atrapa tesoros", voix: "¡Atrapa los tesoros de los otros caminos!", voixFr: (il) => `${il} attrape les trésors des autres chemins !` },
+    casseur:  { n: [9, 11, 15, 18], txt: "Rompe obstáculos", voix: "¡Rompe todos los obstáculos! ¡Crac!", voixFr: (il) => `${il} casse tous les obstacles ! Crac !` },
+    rapide:   { n: [2, 6, 10, 17], txt: "Corre muy rápido", voix: "¡Es el más rápido!", voixFr: () => "C'est le plus rapide !" },
+    carapace: { n: [5], txt: "Rebota: ¡clonc!", voix: "¡Con su caparazón, rebota en todo! ¡Clonc!", voixFr: (il) => `Avec sa carapace, ${il.toLowerCase()} rebondit sur tout ! Clonc !` },
+    sauteur:  { n: [4, 12, 14], txt: "Salta solo", voix: "¡Salta solo por encima de los obstáculos!", voixFr: (il) => `${il} saute tout seul par-dessus les obstacles !`.replace("Elle saute tout seul", "Elle saute toute seule") },
+    geant:    { n: [3, 13], txt: "Surfea las olas", voix: "¡Coge las olas y recoge los tres caminos!", voixFr: (il) => `${il} prend les vagues et ramasse les trois chemins !` },
+    double:   { n: [7], txt: "Tesoros dobles", voix: "Va despacito… ¡pero cada tesoro vale dos!", voixFr: (il) => `${il} va tout doucement… mais chaque trésor compte double !` },
   };
   const famille = (n) => Object.keys(FAMILLES).find((k) => FAMILLES[k].n.includes(n)) || "rapide";
   const LIEN = { 1: "#B05BE0", 8: "#F28AB2", 16: "#2E9E57" }; // tentacule, langue, pinces
 
+  // ---- La voix parle français (LANGUE_JEUX, 29 nov.) ; le texte affiché reste en espagnol ----
+  const parle = (es, fr) => (JEUX_EN_ESPAGNOL ? dire(es) : direJeu(fr));
+  const nomFr = (a) => a.fr.charAt(0).toUpperCase() + a.fr.slice(1); // « Le jaguar »
+  const ilElle = (a) => (/^la |^l'orque/.test(a.fr) ? "Elle" : "Il");
+  const tresorsFr = (n) => `${n} ${n > 1 ? "trésors" : "trésor"}`;
+  const RIRES_FR = ["Boing !", "Oups ! Hihi !", "Trop drôle !"];
+  const rireFr = () => RIRES_FR[Math.floor(Math.random() * RIRES_FR.length)];
+
   // ---- Choisir qui court (ses animaux) ----
   choixAnimal($("heros"), { sousTitre: (a) => FAMILLES[famille(a.n)].txt, surChoix: (a) => commencer(a) });
-  dire("¡Los tres caminos! ¿Quién corre hoy?");
+  parle("¡Los tres caminos! ¿Quién corre hoy?", "Les trois chemins ! Qui court aujourd'hui ?");
 
   // ---- Toile et perspective ----
   const toile = $("toile"), g = toile.getContext("2d");
@@ -116,8 +124,8 @@
     heros.sprite = chargerSprites([a.n])[a.n];
     for (let d = 2; d < LOIN; d += 3.2) decor.push({ c: Math.random() < .5 ? -2 : 2, d, k: Math.random(), m: M });
     for (let d = 0; d < LOIN; d += 1.3) bords.push({ c: (Math.random() < .5 ? -1 : 1) * (1.75 + Math.random() * 1.2), d, k: Math.random() });
-    if (PARTIE) { dire(`¡${nomMaj(a)} corre hasta la meta! Preparados, listos… ¡ya!`); bulle("◀ Toca un lado ▶", 3500); }
-    else { dire(`¡${nomMaj(a)} corre! ${FAMILLES[F].voix} Toca a la izquierda o a la derecha.`); bulle("◀ Toca un lado ▶", 3000); minuteur(); }
+    if (PARTIE) { parle(`¡${nomMaj(a)} corre hasta la meta! Preparados, listos… ¡ya!`, `${nomFr(a)} court jusqu'à l'arrivée ! À vos marques, prêts… partez !`); bulle("◀ Toca un lado ▶", 3500); }
+    else { parle(`¡${nomMaj(a)} corre! ${FAMILLES[F].voix} Toca a la izquierda o a la derecha.`, `${nomFr(a)} court ! ${FAMILLES[F].voixFr(ilElle(a))} Touche à gauche ou à droite.`); bulle("◀ Toca un lado ▶", 3000); minuteur(); }
     debut = Date.now(); requestAnimationFrame(boucle);
   }
   function couleurPastille() { $("pastille").style.background = MONDES[M].couleur; $("pastille").style.borderColor = MONDES[M].bord; }
@@ -179,7 +187,7 @@
     mPrec = M; M = m; fondu = 0; visites++; couleurPastille();
     flashT = .5; secousse = 1; sonPorte(); vibrer([20, 40, 20]);
     const W = MONDES[m]; bulle(`¡Bienvenido a ${W.nom}!`, 2400, true);
-    dire(`¡Bienvenido a ${W.nom}! ¡A buscar ${W.item}!`);
+    parle(`¡Bienvenido a ${W.nom}! ¡A buscar ${W.item}!`, `${W.bienvenueFr} Cherche ${W.itemFr} !`);
     confettis(L / 2, H * .45, 34);
   }
   // La ligne d'arrivée (mode partie) : une file de trésors dans les 3 chemins, puis l'arche « ¡META! »
@@ -193,7 +201,7 @@
     arriveT = 0; flashT = .6; secousse = 1.2; sonFanfare(); setTimeout(sonFanfare, 450); vibrer([30, 40, 30, 40, 60]);
     bulle("¡Has llegado!", 3000, true); confettis(L / 2, H * .4, 60); confettis(L * .2, H * .5, 25); confettis(L * .8, H * .5, 25);
     $("barre").style.transform = "scaleX(0)";
-    setTimeout(() => { fini = true; finPartie({ titre: "¡Has llegado!", phrase: `${nomMaj(A)} ha recogido ${items} tesoros.` }); }, 2400);
+    setTimeout(() => { fini = true; finPartie({ titre: "¡Has llegado!", phrase: `${nomMaj(A)} ha recogido ${items} tesoros.`, dit: `Tu es arrivé ! ${nomFr(A)} a ramassé ${tresorsFr(items)}.` }); }, 2400);
   }
   const dansZone = (k) => zones.some((z) => z.k === k && z.d0 < .3 && z.d1 > -.3);
 
@@ -209,7 +217,7 @@
   const pop = (x, y, txt, c = "#fff", taille = 26) => pops.push({ x, y, txt, c, taille, t: 1 });
   const ARC = ["#E0453F", "#F08A1C", "#F2B90F", "#2E9E57", "#3FB8E8", "#B05BE0"];
   function confettis(x, y, n) { for (let i = 0; i < n; i++) eclats.jaillir(x, y, ARC[i % 6], 1, 2.4 * U + Math.random() * 3 * U, U * 1.3); }
-  function fete(txt, voix) { flashT = .35; ralentiT = .45; sonFanfare(); vibrer([25, 30, 25]); bulle(txt, 2200, true); dire(voix); confettis(L / 2, BAS - 60 * U, 30); }
+  function fete(txt, voix, fr) { flashT = .35; ralentiT = .45; sonFanfare(); vibrer([25, 30, 25]); bulle(txt, 2200, true); parle(voix, fr); confettis(L / 2, BAS - 60 * U, 30); }
   function poussiere(x, y, n = 3, c = "rgba(255,255,255,.75)") { if (DOUX) n = 1; for (let i = 0; i < n; i++) fumees.push({ x: x + (Math.random() - .5) * 30 * U, y, vx: (Math.random() - .5) * 2, vy: -Math.random() * 1.2, r: (6 + Math.random() * 6) * U, t: 1, c }); }
 
   function ramasser(o, p) {
@@ -221,7 +229,7 @@
     if (o.file && ++fichiers[o.file].pris === fichiers[o.file].n) {
       pop(L / 2, BAS - 130 * U, "¡Fila completa!", "#F2B90F", 30); [784, 988, 1318].forEach((q, i) => setTimeout(() => note(q, q, .14, .1, "triangle"), i * 70)); confettis(p.x, p.y - 40 * U, 14);
     }
-    if (Math.floor(items / 50) > Math.floor((items - n) / 50)) { const m = items - items % 50; sonBien(); bulle(`¡${m} tesoros!`, 1800, true); dire(`¡${m} tesoros! ¡Genial!`); }
+    if (Math.floor(items / 50) > Math.floor((items - n) / 50)) { const m = items - items % 50; sonBien(); bulle(`¡${m} tesoros!`, 1800, true); parle(`¡${m} tesoros! ¡Genial!`, `${m} trésors ! Génial !`); }
   }
 
   // ---- Dessins : le fond (ciel, collines, chemin) ----
@@ -465,15 +473,15 @@
       if (!voisin) continue;
       const p = proj(o.c, o.d);
       if (o.t === "item") ramasser(o, p);
-      else if (o.t === "etoile") { o.pris = true; superT = 6; fete("¡Súper carrera!", "¡Súper carrera! ¡Rompe todo!"); }
-      else if (o.t === "aimant") { o.pris = true; aimantT = 8; fete("¡Imán!", "¡Imán! Los tesoros vienen solos."); }
-      else if (o.t === "vague") { o.pris = true; olaT = 6; fete("¡A surfear!", "¡Una ola! ¡Recoge los tres caminos!"); }
+      else if (o.t === "etoile") { o.pris = true; superT = 6; fete("¡Súper carrera!", "¡Súper carrera! ¡Rompe todo!", "Super course ! Casse tout !"); }
+      else if (o.t === "aimant") { o.pris = true; aimantT = 8; fete("¡Imán!", "¡Imán! Los tesoros vienen solos.", "Aimant ! Les trésors viennent tout seuls."); }
+      else if (o.t === "vague") { o.pris = true; olaT = 6; fete("¡A surfear!", "¡Una ola! ¡Recoge los tres caminos!", "Une vague ! Ramasse les trois chemins !"); }
       else if (o.t === "turbo") { o.pris = true; turboT = 2.6; sonTurbo(); vibrer(20); secousse = .8; pop(p.x, p.y - 60 * U, "¡Turbo!", "#F2B90F", 30); }
       else if (o.t === "oeuf") {
         o.pris = true; sonCasse(); sonFanfare(); vibrer([20, 30, 20]); secousse = .7; flashT = .25;
         confettis(p.x, p.y - 40 * U, 20); eclats.jaillir(p.x, p.y - 40 * U, "#FFF6E0", 10, 4 * U, 1.5 * U);
         for (let k = 0; k < 5; k++) ajouter({ t: "item", c: [-1, 0, 1][k % 3], d: .8 + k * .5, m: o.m });
-        pop(p.x, p.y - 90 * U, "¡Huevo gigante!", "#F2B90F", 28); if (Math.random() < .6) dire("¡Un huevo gigante! ¡Sorpresa!");
+        pop(p.x, p.y - 90 * U, "¡Huevo gigante!", "#F2B90F", 28); if (Math.random() < .6) parle("¡Un huevo gigante! ¡Sorpresa!", "Un œuf géant ! Surprise !");
       } else if (o.t === "obst") {
         if (superT > 0 || F === "casseur") {
           o.casse = true; sonCasse(); vibrer(25); secousse = 1; pop(p.x, p.y - 80 * U, "¡CRAC!", "#fff", 34);
@@ -481,7 +489,7 @@
           for (let k = 0; k < 3; k++) ajouter({ t: "item", c: o.c, d: 1 + k * .8, m: o.m });
         } else if (heros.h > 25 * U) { o.touche = true; pop(p.x, p.y - 100 * U, "¡Hop!", "#fff", 26); }
         else if (F === "carapace") { o.touche = true; heros.rebond = .35; sonClonc(); vibrer(15); pop(p.x, p.y - 90 * U, "¡Clonc!", "#2E9E57", 32); confettis(p.x, p.y - 40 * U, 6); }
-        else { o.touche = true; heros.boing = .6; SONS_JEU.boing(); vibrer(15); pop(p.x, p.y - 90 * U, "¡Boing!", "#fff", 28); if (Math.random() < .4) dire(rireAuHasard()); }
+        else { o.touche = true; heros.boing = .6; SONS_JEU.boing(); vibrer(15); pop(p.x, p.y - 90 * U, "¡Boing!", "#fff", 28); if (Math.random() < .4) parle(rireAuHasard(), rireFr()); }
       }
     }
   }
@@ -497,7 +505,7 @@
       const k = Math.min(4, Math.floor(ecoule / 650));
       if (k > compte) { compte = k; pop(L / 2, H * .42, ["3", "2", "1", "¡Ya!"][k] || "", k === 3 ? "#F2B90F" : "#fff", k === 3 ? 64 : 72); if (k < 4) note(k === 3 ? 880 : 440, k === 3 ? 1320 : 440, k === 3 ? .3 : .15, .12, "triangle"); }
       if (arriveT < 0) $("barre").style.transform = `scaleX(${Math.max(0, 1 - ecoule / DUREE_P)})`;
-      if (!casiDit && ecoule > DUREE_P - Math.min(10000, DUREE_P * .2)) { casiDit = true; const u = $("ultimo"); u.textContent = "¡Ya casi llegas!"; u.hidden = false; dire("¡Ya casi llegas! ¡Corre!"); }
+      if (!casiDit && ecoule > DUREE_P - Math.min(10000, DUREE_P * .2)) { casiDit = true; const u = $("ultimo"); u.textContent = "¡Ya casi llegas!"; u.hidden = false; parle("¡Ya casi llegas! ¡Corre!", "Tu y es presque ! Cours !"); }
       if (!ligne && ecoule > DUREE_P - (LOIN / vitesse()) * 1000 - 400) poserLigne();
     }
     if (e > etape && !ligne && (!PARTIE || e < N_MONDES)) { etape = e; evPassage = evPluie = false; nouveauMonde(); }
@@ -517,8 +525,8 @@
     for (const o of bords) { o.d -= v; if (o.d < PRES) { o.d += LOIN - PRES; o.c = (Math.random() < .5 ? -1 : 1) * (1.75 + Math.random() * 1.2); } }
     for (const z of zones) {
       z.d0 -= v; z.d1 -= v;
-      if (!z.dit && z.d0 < 3 && z.k !== "pluie") { z.dit = true; const P = PASSAGES[z.k]; bulle(P.nom, 2400, true); dire(P.voix); sonBien(); }
-      if (!z.dit && z.k === "pluie" && z.d0 < 14) { z.dit = true; bulle("¡Lluvia de tesoros!", 2200, true); dire("¡Lluvia de tesoros!"); sonFanfare(); }
+      if (!z.dit && z.d0 < 3 && z.k !== "pluie") { z.dit = true; const P = PASSAGES[z.k]; bulle(P.nom, 2400, true); parle(P.voix, P.voixFr); sonBien(); }
+      if (!z.dit && z.k === "pluie" && z.d0 < 14) { z.dit = true; bulle("¡Lluvia de tesoros!", 2200, true); parle("¡Lluvia de tesoros!", "Pluie de trésors !"); sonFanfare(); }
     }
     for (let i = zones.length - 1; i >= 0; i--) if (zones[i].d1 < PRES - 1) zones.splice(i, 1);
     if (dansZone("tobogan") && !dejaWiii) { dejaWiii = true; secousse = .6; }
@@ -554,8 +562,8 @@
   }
 
   // ---- Minuteur : arrêt automatique, « ¡Último minuto! » 30 s avant, puis la ballena ----
-  const minuteur = () => minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto! ¡Corre, corre!",
-    surFin: () => { fini = true; finDePause($("fin"), "¡Qué carrera!", `${nomMaj(A)} ha recogido ${items} tesoros y ha visitado ${Math.min(4, visites)} ${visites > 1 ? "mundos" : "mundo"}.`); } });
+  const minuteur = () => minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto! ¡Corre, corre!", annonceFr: "Dernière minute ! Cours, cours !",
+    surFin: () => { fini = true; finDePause($("fin"), "¡Qué carrera!", `${nomMaj(A)} ha recogido ${items} tesoros y ha visitado ${Math.min(4, visites)} ${visites > 1 ? "mundos" : "mundo"}.`, { dit: `Quelle course ! ${nomFr(A)} a ramassé ${tresorsFr(items)} et visité ${Math.min(4, visites)} ${visites > 1 ? "mondes" : "monde"}.` }); } });
   if (TEST_RAPIDE || PARTIE) window.caminos = {
     get items() { return items; }, get heros() { return heros; }, get objets() { return objets.length; }, get monde() { return M; },
     get zones() { return zones.map((z) => z.k); }, get famille() { return F; }, get visites() { return visites; }, get ligne() { return ligne; },

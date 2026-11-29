@@ -20,18 +20,22 @@
   .defi p{font-size:20px;font-weight:600;color:var(--encre-douce);max-width:24ch;line-height:1.35}
   .defi .anneau{width:120px;height:120px;transform:rotate(-90deg)}
   .defi .anneau circle{fill:none;stroke-width:10}
-  .jeux{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+  /* Tous les jeux sur un seul écran (29 nov., demande de Kevin) : le premier en large, les autres en grille de 2, sans défilement à 360 × 640 */
+  .jeux{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:12px;min-height:0}
   /* Une carte de jeu : grande, colorée, avec une petite scène animée et SON animal dedans */
-  .jeu-carte{position:relative;flex:1;min-height:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:24px;text-align:left;color:var(--marine);
+  .jeu-carte{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 8px 10px;border-radius:22px;text-align:center;color:var(--marine);
     border:4px solid #fff;box-shadow:0 7px 0 rgba(0,0,0,.25),0 12px 20px rgba(0,0,0,.25);animation:entre .55s var(--ease) both;overflow:hidden}
-  .jeu-carte:nth-child(2){animation-delay:.1s}.jeu-carte:nth-child(3){animation-delay:.2s}
+  .jeu-carte:nth-child(2){animation-delay:.08s}.jeu-carte:nth-child(3){animation-delay:.16s}.jeu-carte:nth-child(4){animation-delay:.24s}.jeu-carte:nth-child(5){animation-delay:.32s}
+  .jeu-carte.large{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 14px;text-align:left}
   .jeu-carte:active{transform:translateY(5px) scale(.99);box-shadow:0 2px 0 rgba(0,0,0,.25)}
   @keyframes entre{from{transform:translateY(30px) scale(.9);opacity:0}}
-  .scene{flex:none;width:112px;height:100%;max-height:120px;min-height:84px;position:relative}
+  .scene{flex:none;width:112px;height:100px;position:relative}
+  @media (max-height:600px){.scene{transform:scale(.8);margin:-10px 0}}
   .scene svg{width:100%;height:100%;overflow:visible}
   .scene .ani{position:absolute;width:52px;height:52px;border-width:3px}
-  .jeu-carte b{display:block;font-size:24px;font-weight:900;line-height:1.05}
-  .jeu-carte small{display:block;font-size:15px;font-weight:700;margin-top:4px;opacity:.85;line-height:1.25}
+  .jeu-carte b{display:block;font-size:18px;font-weight:900;line-height:1.05}
+  .jeu-carte small{display:none;font-size:15px;font-weight:700;margin-top:4px;opacity:.85;line-height:1.25}
+  .jeu-carte.large b{font-size:24px}.jeu-carte.large small{display:block}
   .nuevo{position:absolute;top:8px;right:-30px;transform:rotate(35deg);background:var(--rouge);color:#fff;font-weight:900;font-size:13px;padding:3px 34px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
   /* Le prochain jeu, encore fermé : on montre ce qui arrive */
   .bientot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:20px;background:rgba(255,255,255,.1);border:3px dashed rgba(255,255,255,.35)}
@@ -76,24 +80,28 @@
   // Le 25 nov. 2026 : tous ouverts dès le départ ; un jeu ajouté plus tard pourra avoir un palier (desde > 0, bandeau « ¡NUEVO! »).
   // scene(n) : petite scène animée, avec un de SES animaux (n) quand le jeu en utilise un
   const JEUX = [
-    { id: "burbujas", page: "burbujas.html", nom: "Cañón de burbujas", dit: "¡Libera a tus animales!", fond: "#CFE8FF", desde: 0,
+    { id: "burbujas", page: "burbujas.html", nom: "Cañón de burbujas", nomFr: "Le canon à bulles", dit: "¡Libera a tus animales!", fond: "#CFE8FF", desde: 0,
       scene: (n) => `<svg viewBox="0 0 112 110"><circle cx="70" cy="30" r="26" fill="rgba(255,255,255,.6)" stroke="#fff" stroke-width="3"/>
         ${[0, 1, 2].map((i) => `<circle class="monte" style="animation-delay:${i * .5}s" cx="${30 + i * 8}" cy="80" r="6" fill="#fff" ${TR} stroke-width="2"/>`).join("")}
         <rect x="18" y="78" width="22" height="26" rx="6" fill="#3F72CF" ${TR}/><path d="M8 108a21 21 0 0 1 42 0z" fill="#E0453F" ${TR}/></svg>
         <span class="ani flotte" style="left:44px;top:4px">${img(n)}</span>` },
-    { id: "caminos", page: "tres-caminos.html", nom: "Tres caminos", dit: "¡Corre y recoge tesoros!", fond: "#CFF2DD", desde: 0,
+    { id: "caminos", page: "tres-caminos.html", nom: "Tres caminos", nomFr: "Les trois chemins", dit: "¡Corre y recoge tesoros!", fond: "#CFF2DD", desde: 0,
       scene: (n) => `<svg viewBox="0 0 112 110"><path d="M44 8h24l40 100H4z" fill="#B98A5A" ${TR}/>
         <g class="defile">${[20, 50, 80].map((y) => `<rect x="${54 - y * .06}" y="${y}" width="${4 + y * .05}" height="12" rx="2" fill="#EFD08A"/>`).join("")}</g>
         <circle cx="80" cy="40" r="6" fill="#F08A1C" ${TR} stroke-width="2"/></svg>
         <span class="ani saute" style="left:30px;top:52px">${img(n)}</span>` },
-    { id: "minero", page: "minero.html", nom: "El pequeño minero", dit: "¡Cava y encuentra huevos!", fond: "#E9D3B8", desde: 0,
+    { id: "minero", page: "minero.html", nom: "El pequeño minero", nomFr: "Le petit mineur", dit: "¡Cava y encuentra huevos!", fond: "#E9D3B8", desde: 0,
       scene: () => `<svg viewBox="0 0 112 110">${[[8, 40], [40, 40], [72, 40], [8, 72], [72, 72]].map(([x, y]) => `<rect x="${x}" y="${y}" width="30" height="30" rx="6" fill="${y > 60 ? "#9AA5B8" : "#A8743F"}" ${TR} stroke-width="2"/>`).join("")}
         <ellipse cx="55" cy="87" rx="10" ry="13" fill="#FFF6E0" ${TR} stroke-width="2"/>
         <g class="tape"><rect x="72" y="2" width="6" height="34" rx="2" fill="#9C6B3F" ${TR} stroke-width="2"/><path d="M60 6q15-12 30 0q-15-6-30 0z" fill="#C9D6F5" ${TR} stroke-width="2"/></g></svg>` },
-    { id: "guardianes", page: "guardianes.html", nom: "Los guardianes", dit: "¡Cada animal tiene un poder!", fond: "#E4DDF7", desde: 0,
+    { id: "guardianes", page: "guardianes.html", nom: "Los guardianes", nomFr: "Les gardiens", dit: "¡Cada animal tiene un poder!", fond: "#E4DDF7", desde: 0,
       scene: (n) => `<svg viewBox="0 0 112 110"><rect x="0" y="92" width="112" height="18" fill="#D9B45A"/><path d="M60 92l10-20 12 4 8 16z" fill="#9C6B3F" ${TR} stroke-width="2"/>
         <circle cx="36" cy="58" r="33" fill="none" stroke="#F2B90F" stroke-width="6" class="saute"/></svg>
         <span class="ani saute" style="left:10px;top:32px">${img(n)}</span>` },
+    { id: "devora", page: "devora.html", nom: "¡Ñam!", nomFr: "Miam !", dit: "¡Come y crece!", fond: "#BFE6F2", desde: 0,
+      scene: () => `<svg viewBox="0 0 112 110"><rect x="0" y="88" width="112" height="22" rx="4" fill="#7FC0F0"/>
+        <g class="defile">${[[78, 22, "#F08A1C"], [92, 58, "#F2B90F"], [70, 80, "#E0453F"]].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><ellipse rx="9" ry="6" fill="${c}" ${TR} stroke-width="2"/><path d="M8 0l8-6v12z" fill="${c}" ${TR} stroke-width="2"/></g>`).join("")}</g></svg>
+        <span class="ani flotte" style="left:4px;top:26px">${img(2)}</span>` },
   ];
   const img = (n) => `<img src="${imgAnimal(n)}" alt="">`;
   // Pas encore copiés dans l'appli (leur chantier est en cours) : on les ajoute ici avec « zsh album/outils/copier-jeux.sh <jeu> ».
@@ -105,19 +113,20 @@
   const ouverts = JEUX.filter((j) => nbAnimaux >= j.desde && !PAS_ENCORE.includes(j.id));
   const prochain = JEUX.find((j) => nbAnimaux < j.desde);
 
-  // On propose 3 jeux, jamais toute la liste : le dernier débloqué (s'il est neuf), puis ceux qu'il n'a pas joués depuis longtemps
   const CLE_JOUES = "dorian.juegos.jugados", CLE_VUS = "dorian.juegos.vistos";
   const joues = (() => { try { return JSON.parse(localStorage.getItem(CLE_JOUES)) || {}; } catch { return {}; } })();
   const vus = (() => { try { return JSON.parse(localStorage.getItem(CLE_VUS)) || []; } catch { return []; } })();
-  const neuf = ouverts.filter((j) => !vus.includes(j.id) && j.desde > 0).pop();
+  // Tous les jeux ouverts (29 nov.) : le nouveau d'abord (en large), puis ceux qu'il n'a pas joués depuis longtemps.
+  // ¡NUEVO! : un jeu qu'il n'a jamais vu sur cet écran (pas à la toute première visite, où tout serait nouveau).
+  const neuf = vus.length ? ouverts.filter((j) => !vus.includes(j.id)).pop() : null;
   const autres = melange(ouverts.filter((j) => j !== neuf)).sort((a, b) => (joues[a.id] || 0) - (joues[b.id] || 0));
-  const proposes = [neuf, ...autres].filter(Boolean).slice(0, 3);
+  const proposes = [neuf, ...autres].filter(Boolean);
   localStorage.setItem(CLE_VUS, JSON.stringify([...new Set([...vus, ...ouverts.map((j) => j.id)])]));
 
   // Ses animaux, pour peupler les cartes
   const mes = melange(mesAnimaux());
   proposes.forEach((j, i) => {
-    const b = document.createElement("button"); b.className = "jeu-carte"; b.style.background = j.fond;
+    const b = document.createElement("button"); b.className = "jeu-carte" + (i === 0 ? " large" : ""); b.style.background = j.fond;
     b.innerHTML = `<span class="scene">${j.scene(mes[i % mes.length])}</span><span><b>${j.nom}</b><small>${j.dit}</small></span>${j === neuf ? `<span class="nuevo">¡NUEVO!</span>` : ""}`;
     b.addEventListener("click", () => jouer(j));
     $("jeux").append(b);
@@ -132,7 +141,11 @@
       <div style="flex:1"><p>Con <b>${manque === 1 ? "1 animal más" : manque + " animales más"}</b>, se abre un juego nuevo.</p><div class="jauge"><i style="width:${Math.round(nbAnimaux / prochain.desde * 100)}%"></i></div></div>`;
   }
 
-  const annoncer = () => dire(`¡Hora de jugar! ¿A qué quieres jugar? ${proposes.map((j) => j.nom).join(", o ")}.` + (neuf ? ` ¡Hay un juego nuevo: ${neuf.nom}!` : ""));
+  // La voix parle français (LANGUE_JEUX, 29 nov.) ; le texte affiché reste en espagnol
+  const parle = (es, fr) => (JEUX_EN_ESPAGNOL ? dire(es) : direJeu(fr));
+  // Tous les jeux sont à l'écran : la voix ne les énumère plus, elle signale seulement un jeu nouveau.
+  const annoncer = () => parle("¡Hora de jugar! ¿A qué quieres jugar?" + (neuf ? ` ¡Hay un juego nuevo: ${neuf.nom.replace(/[¡!]/g, "")}!` : ""),
+    "C'est l'heure de jouer ! À quoi tu veux jouer ?" + (neuf ? ` Il y a un nouveau jeu : ${neuf.nomFr.replace(/ !$/, "")} !` : ""));
 
   // Retour : à la séance si on vient de la pause (sans jouer, la pause continue là-bas), sinon à l'accueil
   $("retour").innerHTML = ICONES.croix;
@@ -141,17 +154,17 @@
   // Pendant la pause entre deux séances : d'abord un défi physique de 30 s, avec un de ses animaux (BRIEF règle 4).
   // Depuis l'accueil (jeu libre après les devoirs), pas de défi.
   const DEFIS = [
-    { a: 17, defi: "¡Salta como un león!", detail: "Salta y salta… ¡y ruge! ¡Grrr!" },
-    { a: 11, defi: "Camina como un oso polar", detail: "A cuatro patas, manos y pies en el suelo." },
-    { a: 18, defi: "¡Camina como un tiranosaurio!", detail: "Pasos grandes y fuertes, bracitos cortos. ¡Pum, pum!" },
-    { a: 7, defi: "Estírate como un perezoso", detail: "Brazos muy arriba, despacio, despacio…" },
+    { a: 17, defi: "¡Salta como un león!", detail: "Salta y salta… ¡y ruge! ¡Grrr!", fr: "Saute comme un lion ! Saute, saute… et rugis ! Grrr !" },
+    { a: 11, defi: "Camina como un oso polar", detail: "A cuatro patas, manos y pies en el suelo.", fr: "Marche comme un ours polaire. À quatre pattes, les mains et les pieds par terre." },
+    { a: 18, defi: "¡Camina como un tiranosaurio!", detail: "Pasos grandes y fuertes, bracitos cortos. ¡Pum, pum!", fr: "Marche comme un tyrannosaure ! De grands pas bien forts, et des petits bras. Boum, boum !" },
+    { a: 7, defi: "Estírate como un perezoso", detail: "Brazos muy arriba, despacio, despacio…", fr: "Étire-toi comme un paresseux. Les bras tout en haut, doucement, doucement…" },
   ];
   if (EN_PAUSE && !P.has("sindefi")) {
     const d = DEFIS[Math.floor(Math.random() * DEFIS.length)], a = animalN(d.a), duree = TEST_RAPIDE ? 5000 : 30000;
     const D = $("defi"); D.hidden = false;
     D.innerHTML = `<span class="ani" style="background:${MILIEUX[a.m].fond}">${img(d.a)}</span><h2>${d.defi}</h2><p>${d.detail}</p>
       <svg class="anneau" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.15)"/><circle id="arcDefi" cx="60" cy="60" r="50" stroke="#F2B90F" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="0"/></svg>`;
-    dire(`¡Primero, a moverse! ${d.defi} ${d.detail}`);
+    parle(`¡Primero, a moverse! ${d.defi} ${d.detail}`, `D'abord, on bouge ! ${d.fr}`);
     const debut = Date.now();
     const tic = setInterval(() => {
       const r = Math.max(0, duree - (Date.now() - debut));
@@ -163,7 +176,7 @@
   function jouer(j) {
     sonBien(); vibrer(15);
     joues[j.id] = Date.now(); localStorage.setItem(CLE_JOUES, JSON.stringify(joues));
-    dire(j.nom);
+    parle(j.nom, j.nomFr);
     setTimeout(() => { location.href = j.page + (EN_PAUSE ? `?pausa=${encodeURIComponent(EN_PAUSE)}` : "") + (TEST_RAPIDE ? (EN_PAUSE ? "&" : "?") + "duree=" + PARAMS_JEU.get("duree") : ""); }, 500);
   }
 })();

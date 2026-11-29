@@ -37,24 +37,24 @@
   // ---- Chaque animal a son pouvoir (et nage s'il vit dans l'eau) ----
   const NAGEURS = [1, 2, 3, 4, 5, 6, 12, 13];
   const POUVOIRS = {
-    1:  { txt: "Atrae los tesoros", dit: "atrae los tesoros con sus tentáculos", iman: "tentacule" },
-    2:  { txt: "Rompe todo", dit: "rompe todo lo que toca", casse: 1, vit: 1.1 },
-    3:  { txt: "Gigante del mar", dit: "es gigante y lo rompe todo", casse: 1, taille: 1.3, vit: .92 },
-    4:  { txt: "Nada muy alto", dit: "nada muy, muy alto", nage: 1.3 },
-    5:  { txt: "Nunca se cae", dit: "tiene caparazón: nunca se cae", solide: 1 },
-    6:  { txt: "Nada rapidísimo", dit: "nada rapidísimo", vit: 1.25 },
-    7:  { txt: "Salta y flota", dit: "salta muy alto y baja despacito", grav: .6 },
-    8:  { txt: "Lengua mágica", dit: "atrapa los tesoros con su lengua", iman: "langue" },
-    9:  { txt: "Rompe las rocas", dit: "rompe las rocas con sus puños", casse: 1 },
-    10: { txt: "Salto doble", dit: "corre rápido y salta dos veces", vit: 1.15, sauts: 2 },
-    11: { txt: "Rompe el hielo", dit: "rompe el hielo", casse: 1, taille: 1.15 },
-    12: { txt: "Cuerno mágico", dit: "lo rompe todo con su cuerno", casse: 1 },
-    13: { txt: "La más rápida", dit: "es la más rápida del mar", vit: 1.3 },
-    14: { txt: "Salto doble", dit: "salta dos veces en la nieve", sauts: 2 },
-    15: { txt: "El más fuerte", dit: "es el más fuerte: lo rompe todo", casse: 1 },
-    16: { txt: "Salta altísimo", dit: "salta altísimo", saut: 1.25 },
-    17: { txt: "El más rápido", dit: "corre más rápido que nadie", vit: 1.3 },
-    18: { txt: "Gigante aplastador", dit: "es gigante y lo aplasta todo", casse: 1, taille: 1.35, vit: .95 },
+    1:  { txt: "Atrae los tesoros", dit: "atrae los tesoros con sus tentáculos", fr: "attire les trésors avec ses tentacules", iman: "tentacule" },
+    2:  { txt: "Rompe todo", dit: "rompe todo lo que toca", fr: "casse tout ce qu'il touche", casse: 1, vit: 1.1 },
+    3:  { txt: "Gigante del mar", dit: "es gigante y lo rompe todo", fr: "est géante et casse tout", casse: 1, taille: 1.3, vit: .92 },
+    4:  { txt: "Nada muy alto", dit: "nada muy, muy alto", fr: "nage très, très haut", nage: 1.3 },
+    5:  { txt: "Nunca se cae", dit: "tiene caparazón: nunca se cae", fr: "a une carapace : elle ne tombe jamais", solide: 1 },
+    6:  { txt: "Nada rapidísimo", dit: "nada rapidísimo", fr: "nage super vite", vit: 1.25 },
+    7:  { txt: "Salta y flota", dit: "salta muy alto y baja despacito", fr: "saute très haut et redescend tout doucement", grav: .6 },
+    8:  { txt: "Lengua mágica", dit: "atrapa los tesoros con su lengua", fr: "attrape les trésors avec sa langue", iman: "langue" },
+    9:  { txt: "Rompe las rocas", dit: "rompe las rocas con sus puños", fr: "casse les rochers avec ses poings", casse: 1 },
+    10: { txt: "Salto doble", dit: "corre rápido y salta dos veces", fr: "court vite et saute deux fois", vit: 1.15, sauts: 2 },
+    11: { txt: "Rompe el hielo", dit: "rompe el hielo", fr: "casse la glace", casse: 1, taille: 1.15 },
+    12: { txt: "Cuerno mágico", dit: "lo rompe todo con su cuerno", fr: "casse tout avec sa corne", casse: 1 },
+    13: { txt: "La más rápida", dit: "es la más rápida del mar", fr: "est la plus rapide de la mer", vit: 1.3 },
+    14: { txt: "Salto doble", dit: "salta dos veces en la nieve", fr: "saute deux fois dans la neige", sauts: 2 },
+    15: { txt: "El más fuerte", dit: "es el más fuerte: lo rompe todo", fr: "est le plus fort : il casse tout", casse: 1 },
+    16: { txt: "Salta altísimo", dit: "salta altísimo", fr: "saute super haut", saut: 1.25 },
+    17: { txt: "El más rápido", dit: "corre más rápido que nadie", fr: "court plus vite que tout le monde", vit: 1.3 },
+    18: { txt: "Gigante aplastador", dit: "es gigante y lo aplasta todo", fr: "est géant et écrase tout", casse: 1, taille: 1.35, vit: .95 },
   };
   const pouvoir = (n) => ({ vit: 1, saut: 1, grav: 1, nage: 1, taille: 1, sauts: 1, ...POUVOIRS[n] });
 
@@ -66,19 +66,27 @@
 
   // ---- Les 4 mondes : couleurs, obstacles, et le trésor qu'on y ramasse ----
   const MONDES = {
-    mar:      { item: "perlas",    couleur: "#FFFFFF", bord: "#9FC2F0" },
-    selva:    { item: "frutas",    couleur: "#F08A1C", bord: "#2E9E57" },
-    polos:    { item: "cristales", couleur: "#7FD6E8", bord: "#3E6E99" },
-    gigantes: { item: "gemas",     couleur: "#E0453F", bord: "#A82B26" },
+    mar:      { item: "perlas", itemFr: "perles", itemFr1: "perle", couleur: "#FFFFFF", bord: "#9FC2F0" },
+    selva:    { item: "frutas", itemFr: "fruits", itemFr1: "fruit", couleur: "#F08A1C", bord: "#2E9E57" },
+    polos:    { item: "cristales", itemFr: "cristaux", itemFr1: "cristal", couleur: "#7FD6E8", bord: "#3E6E99" },
+    gigantes: { item: "gemas", itemFr: "pierres précieuses", itemFr1: "pierre précieuse", couleur: "#E0453F", bord: "#A82B26" },
   };
   // Évolution du gardien : jamais liée à une réussite, on ramasse toujours
   const NIVEAUX = PARTIE_COURTE ? [0, 18, 45, 80] : MODE_PARTIE ? [0, 50, 130, 240] : [0, 35, 100, 200]; // en partie : adaptés à la durée
   const ANNEAUX = ["#FFFFFF", "#C9D6F5", "#F2B90F", "arc"];
   const ARC = ["#E0453F", "#F08A1C", "#F2B90F", "#2E9E57", "#3FB8E8", "#B05BE0"];
 
+  // ---- La voix parle français (LANGUE_JEUX, 29 nov.) ; le texte affiché reste en espagnol ----
+  const parle = (es, fr) => (JEUX_EN_ESPAGNOL ? dire(es) : direJeu(fr));
+  const nomFr = (a) => a.fr.charAt(0).toUpperCase() + a.fr.slice(1); // « Le jaguar »
+  const itemsFr = (n, m) => `${n} ${n > 1 ? m.itemFr : m.itemFr1}`;
+  const DE_MONDE_FR = { mar: "de la mer", selva: "de la jungle", polos: "des pôles", gigantes: "des géants" };
+  const RIRES_FR = ["Boing !", "Oups ! Hihi !", "Trop drôle !"];
+  const rireFr = () => RIRES_FR[Math.floor(Math.random() * RIRES_FR.length)];
+
   // ---- 1. Choisir son gardien parmi SES animaux ----
   choixAnimal($("heros"), { sousTitre: (a) => pouvoir(a.n).txt, surChoix: commencer });
-  dire("¡Los guardianes! Elige tu guardián.");
+  parle("¡Los guardianes! Elige tu guardián.", "Les gardiens ! Choisis ton gardien.");
 
   // ---- Toile ----
   const toile = $("toile"), g = toile.getContext("2d");
@@ -137,7 +145,7 @@
     prochaineSurprise = Date.now() + ECART_SURPRISE * (TEST_RAPIDE || MODE_PARTIE ? 1 : .75);
     preparerAmbiance();
     const nom = a.es.charAt(0).toUpperCase() + a.es.slice(1);
-    dire(`¡${nom}! ${nom} ${P.dit}. Toca la pantalla para ${nage ? "nadar" : "saltar"}.`);
+    parle(`¡${nom}! ${nom} ${P.dit}. Toca la pantalla para ${nage ? "nadar" : "saltar"}.`, `${nomFr(a)} ! ${nomFr(a)} ${P.fr}. Touche l'écran pour ${nage ? "nager" : "sauter"}.`);
     bulle(nage ? "Toca para nadar" : "Toca para saltar", 2800);
     debut = Date.now(); minuteur(); requestAnimationFrame(boucle);
   }
@@ -184,16 +192,16 @@
       fin = x + 120 * U;
     } else if (special === "cofre") {
       const w = 90 * U, h = 74 * U;
-      objets.push({ t: "cofre", x, w, h, annonce: "¡Un cofre del tesoro!" });
+      objets.push({ t: "cofre", x, w, h, annonce: "¡Un cofre del tesoro!", annonceFr: "Un coffre au trésor !" });
       fin = x + w;
     } else if (special === "arcoiris") {
       if (nage) {
         const R = 220 * U, base = SOL - 30 * U;
-        objets.push({ t: "arche", x, cx: x + R, R, base, annonce: "¡Un arcoíris de tesoros!" });
+        objets.push({ t: "arche", x, cx: x + R, R, base, annonce: "¡Un arcoíris de tesoros!", annonceFr: "Un arc-en-ciel de trésors !" });
         for (let i = 0; i < 11; i++) { const a = Math.PI - i / 10 * Math.PI; objets.push({ t: "item", x: x + R + Math.cos(a) * R, y: base - Math.sin(a) * R }); }
         fin = x + 2 * R;
       } else {
-        objets.push({ t: "lanzador", k: "arcoiris", x, w: 64 * U, annonce: "¡Un puente arcoíris!" });
+        objets.push({ t: "lanzador", k: "arcoiris", x, w: 64 * U, annonce: "¡Un puente arcoíris!", annonceFr: "Un pont arc-en-ciel !" });
         const px = x + 150 * U, w = 720 * U, y = SOL - 200 * U;
         objets.push({ t: "plat", arc: true, x: px, w, y });
         for (let i = 0; i < 12; i++) objets.push({ t: "item", x: px + 30 * U + i * (w - 60 * U) / 11, y: y - 34 * U });
@@ -284,14 +292,14 @@
     if (fini) return;
     if (k === "lluvia") {
       lluviaT = 5; lluviaPas = 0; sonBien();
-      bulle("¡Lluvia de tesoros!", 2600, true); dire(`¡Lluvia de ${monde.item}!`);
+      bulle("¡Lluvia de tesoros!", 2600, true); parle(`¡Lluvia de ${monde.item}!`, `Pluie de ${monde.itemFr} !`);
     } else if (k === "amigo") {
       const memes = mesAnimaux(1).filter((n) => n !== A.n && NAGEURS.includes(n) === nage);
       const liste = memes.length ? memes : mesAnimaux(1).filter((n) => n !== A.n);
       const a = animalN(liste[Math.floor(alea() * liste.length)] || (A.n === 6 ? 5 : 6));
       const img = imageSure(imgAnimal(a.n)); const sprite = imageSure(spriteAnimal(a.n));
       amigo = { a, img, sprite, t: 10, x: -40 * U, y: heros.y, part: false };
-      sonBien(); bulle("¡Un amigo te ayuda!", 2600, true); dire(`¡Mira! ¡${nomMaj(a)} viene a ayudarte!`);
+      sonBien(); bulle("¡Un amigo te ayuda!", 2600, true); parle(`¡Mira! ¡${nomMaj(a)} viene a ayudarte!`, `Regarde ! ${nomFr(a)} vient t'aider !`);
     } else fileSemer.push(k); // apparaît devant, annoncé quand il arrive à l'écran
   }
 
@@ -328,7 +336,8 @@
     const quoi = ["", "¡Ahora brilla!", P.iman ? "¡Atrae los tesoros desde más lejos!" : "¡Ahora atrae los tesoros!", "¡Con corona de guardián!"][niveau];
     bulle(`¡Nivel ${niveau + 1}!`, 2800, true); // court, pour tenir sur un téléphone ; la voix dit le reste
     pop(HX, heros.y - rayon() - 40 * U, ["", "¡Brilla!", "¡Imán!", "¡Corona!"][niveau], "#F2B90F", 1.4);
-    dire(`¡Tu guardián crece! ¡Nivel ${niveau + 1}! ${quoi}`);
+    const quoiFr = ["", "Maintenant, il brille !", P.iman ? "Il attire les trésors de plus loin !" : "Maintenant, il attire les trésors !", "Avec une couronne de gardien !"][niveau];
+    parle(`¡Tu guardián crece! ¡Nivel ${niveau + 1}! ${quoi}`, `Ton gardien grandit ! Niveau ${niveau + 1} ! ${quoiFr}`);
   }
   function trebucher(o) {
     o.touche = true;
@@ -340,7 +349,7 @@
     }
     heros.chute = .7; heros.vy = -520 * U; sonBoing(); vibre(15);
     pop(HX, heros.y - rayon() - 10 * U, rireAuHasard(), "#FFFFFF");
-    if (Math.random() < .35) dire(rireAuHasard());
+    if (Math.random() < .35) parle(rireAuHasard(), rireFr());
   }
   function casser(o, sx) {
     o.casse = true; sonCasse(); vibre(40);
@@ -695,7 +704,7 @@
     if (!amigo) return;
     const ami = amigo, r = 24 * U;
     ami.t -= dt;
-    if (ami.t <= 0 && !ami.part) { ami.part = true; dire("¡Adiós, amigo!"); }
+    if (ami.t <= 0 && !ami.part) { ami.part = true; parle("¡Adiós, amigo!", "Au revoir, l'ami !"); }
     const cibleX = ami.part ? L + 80 * U : HX + 115 * U; // il court juste devant, bien visible
     ami.x += (cibleX - ami.x) * Math.min(1, dt * (ami.part ? 1.5 : 3));
     ami.y += (heros.y - ami.y) * Math.min(1, dt * 5);
@@ -780,7 +789,7 @@
     for (let i = objets.length - 1; i >= 0; i--) {
       const o = objets[i], sx = o.x - dist + HX;
       if (sx < -300 * U || o.pris || o.casse) { objets.splice(i, 1); continue; }
-      if (o.annonce && sx < L * .95) { bulle(o.annonce, 2400, true); dire(o.annonce); o.annonce = null; }
+      if (o.annonce && sx < L * .95) { bulle(o.annonce, 2400, true); parle(o.annonce, o.annonceFr); o.annonce = null; }
       if (o.t === "meduse") { o.y = o.y0 + Math.sin(t / 500 + o.ph) * 30 * U; o.rit = Math.max(0, (o.rit || 0) - dt); }
       if (o.tremble > 0) o.tremble = Math.max(0, o.tremble - dt);
       if (o.actif > 0) o.actif = Math.max(0, o.actif - dt);
@@ -808,7 +817,7 @@
       if (o.t === "item" || o.t === "etoile") {
         if (Math.hypot(cx - HX, o.y - heros.y) < r + 16 * U) {
           if (o.t === "item") ramasser(o, cx, o.y);
-          else { o.pris = true; superT = 6; sonBien(); vibre([30, 30, 30]); jaillir(cx, o.y, "#F2B90F", 16, 1.2); bulle("¡Súper guardián!", 2000, true); dire("¡Súper guardián!"); }
+          else { o.pris = true; superT = 6; sonBien(); vibre([30, 30, 30]); jaillir(cx, o.y, "#F2B90F", 16, 1.2); bulle("¡Súper guardián!", 2000, true); parle("¡Súper guardián!", "Super gardien !"); }
         }
       } else if (o.t === "obst" && !o.touche) {
         const px = Math.max(cx, Math.min(HX, cx + o.w)), py = Math.max(SOL - o.h, Math.min(heros.y, SOL));
@@ -885,7 +894,7 @@
 
   // ---- 3 minutes, « ¡Último minuto! » 30 s avant, puis la ballena ----
   // En mode partie, pas de minuteur qui coupe : la barre se vide jusqu'au portail, et c'est le portail qui finit.
-  const minuteur = () => MODE_PARTIE ? barrePartie() : minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto, guardián!", surFin: terminer });
+  const minuteur = () => MODE_PARTIE ? barrePartie() : minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto, guardián!", annonceFr: "Dernière minute, gardien !", surFin: terminer });
   function barrePartie() {
     const tic = setInterval(() => {
       const k = finale === 2 ? 0 : Math.max(.04, 1 - (Date.now() - debut) / DUREE_JEU);
@@ -902,7 +911,7 @@
     const v = ["lluvia", "arcoiris", "cofre"][GRAINE % 3];
     if (v === "lluvia") { lluviaT = 4; lluviaPas = 0; } else fileSemer.push(v);
     fileSemer.push("portal");
-    sonBien(); bulle(`¡El portal ${DE_MONDE[A.m]}!`, 3000, true); dire(`¡Mira! ¡El portal ${DE_MONDE[A.m]}!`);
+    sonBien(); bulle(`¡El portal ${DE_MONDE[A.m]}!`, 3000, true); parle(`¡Mira! ¡El portal ${DE_MONDE[A.m]}!`, `Regarde ! Le portail ${DE_MONDE_FR[A.m]} !`);
   }
   function entrerPortail(o, cx) {
     o.entre = true; finale = 2; dansPortail = 1;
@@ -915,12 +924,13 @@
   }
   function finirPartie() {
     if (fini) return; fini = true;
-    finPartie({ titre: `¡Guardián ${DE_MONDE[A.m]}!`, phrase: `${nomMaj(A)} ha recogido ${items} ${monde.item}.` });
+    finPartie({ titre: `¡Guardián ${DE_MONDE[A.m]}!`, phrase: `${nomMaj(A)} ha recogido ${items} ${monde.item}.`, dit: `Gardien ${DE_MONDE_FR[A.m]} ! ${nomFr(A)} a ramassé ${itemsFr(items, monde)}.` });
   }
   function terminer() {
     fini = true;
     const nom = nomMaj(A);
-    finDePause($("fin"), "¡Guardián increíble!", `${nom} ha recogido ${items} ${monde.item} y ha llegado al nivel ${niveau + 1}.`);
+    finDePause($("fin"), "¡Guardián increíble!", `${nom} ha recogido ${items} ${monde.item} y ha llegado al nivel ${niveau + 1}.`,
+      { dit: `Gardien incroyable ! ${nomFr(A)} a ramassé ${itemsFr(items, monde)} et a atteint le niveau ${niveau + 1}.` });
   }
 
   if (TEST_RAPIDE || MODE_PARTIE) window.guardianes = {

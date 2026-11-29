@@ -82,6 +82,25 @@
     pretToque: "¡Poder listo! Toca el botón.",
     mordu: ["¡Ay!", "¡Ay, mi colita!", "¡Auch!", "¡Mamáaa!"],   // ses animaux mordus pour rire (jamais mangés)
   };
+  // La voix parle français (LANGUE_JEUX, 29 nov.) : les phrases dites, en français. Le texte affiché reste celui d'IDEES.
+  const IDEES_FR = {
+    consigne: "Mange les petits poissons et grandis ! Attention aux gros !",
+    frenesi: "Frénésie !",
+    revanche: "Revanche !",
+    plusGrand: "Maintenant, tu es plus grand ! Mange-le !",
+    sombra: "Oh ! C'est quoi, ça ?",
+    zonesDit: ["Le récif !", "La forêt d'algues ! Attention à la murène.", "Qu'il fait noir ! La grotte des méduses.", "Les abysses ! Ici vit le chef."],
+    jefe: "le Grand Abyssal",
+    jefeArrive: (jefe) => `Attention ! Voilà ${jefe} ! Mange beaucoup pour devenir plus grand.`,
+    nouvelleDescente: "Encore une fois au fond, plus grand !",
+    festin: "Maintenant, toute la mer est à toi ! À table !",
+    rey: "Tu es le roi de la mer !",
+    pouvoirs: ["Super morsure !", "Tourbillon !", "Rayon de cristal !", "Vague dorée !"],
+    nouveauPouvoir: (nom) => `Nouveau pouvoir : ${nom.replace(/ !$/, "")} !`,
+    pret: "Pouvoir prêt !",
+    pretToque: "Pouvoir prêt ! Touche le bouton.",
+  };
+  const parle = (es, fr) => (JEUX_EN_ESPAGNOL ? dire(es) : direJeu(fr));
 
   // Les 4 évolutions du requin, dessinées par Gemini (sprites détourés, pieds en bas, tourné vers la droite).
   // En attendant : null = le sprite de base, qui grossit. Quand les images arrivent : "img/evo/02-2.webp", "02-3", "02-4".
@@ -157,7 +176,7 @@
   addEventListener("resize", dimensionner);
 
   // ---- État ----
-  const A = animalN(IDEES.heros.n), NOM = IDEES.heros.nom.charAt(0).toUpperCase() + IDEES.heros.nom.slice(1);
+  const A = animalN(IDEES.heros.n), NOM = IDEES.heros.nom.charAt(0).toUpperCase() + IDEES.heros.nom.slice(1), NOM_FR = A.fr.charAt(0).toUpperCase() + A.fr.slice(1);
   let fini = false;
   const cam = { x: 0, y: 0, z: 1.6 };
   const heros = { x: 0, y: 0, vx: 0, vy: 0, m: 1, invul: 0, recul: 0, rot: 0, vers: 1, croque: 0, niveau: 0, t: 0, lent: 0, charge: 0, cdCharge: 0,
@@ -192,7 +211,7 @@
   const posDoigt = (e) => { const r = toile.getBoundingClientRect(); doigt.x = e.clientX - r.left; doigt.y = e.clientY - r.top; };
   toile.addEventListener("pointerdown", (e) => {
     doigt.actif = true; posDoigt(e); try { toile.setPointerCapture(e.pointerId); } catch {}
-    if (!aTouche) { aTouche = true; try { audio().resume?.(); } catch {} dire(IDEES.consigne); }
+    if (!aTouche) { aTouche = true; try { audio().resume?.(); } catch {} parle(IDEES.consigne, IDEES_FR.consigne); }
   });
   toile.addEventListener("pointermove", (e) => { if (doigt.actif) posDoigt(e); });
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => toile.addEventListener(t, () => (doigt.actif = false)));
@@ -235,7 +254,7 @@
     jefe.rBase = jefe.r; jefe.etaitDanger = true; jefe.nomT = 3.5;
     sonGrave(); vibrer(80);
     bulle(IDEES.jefe.charAt(0).toUpperCase() + IDEES.jefe.slice(1) + "!", 3000, true);
-    dire(IDEES.jefeArrive(IDEES.jefe));
+    parle(IDEES.jefeArrive(IDEES.jefe), IDEES_FR.jefeArrive(IDEES_FR.jefe));
   }
 
   // ---- Les 15 premières secondes : écrites à la main, pareilles à chaque partie ----
@@ -251,7 +270,7 @@
       ouvertureEtape = 2;
       sombra = { t: 0, dur: 5.5 };
       sonGrave(.16); vibrer(40);
-      bulle(IDEES.sombra, 2600); dire(IDEES.sombra);
+      bulle(IDEES.sombra, 2600); parle(IDEES.sombra, IDEES_FR.sombra);
     } else if (ouvertureEtape === 2 && s > 7.5) { // un barracuda le repère : il fuit… puis le mange 10 s plus tard
       ouvertureEtape = 3;
       const e = creerGros(0); const cap = Math.atan2(heros.vy, heros.vx || 1) + .9;
@@ -263,7 +282,7 @@
   // ---- Les zones ----
   function changerZone(z) {
     zonePrec = zone; zone = z; zoneT = 0;
-    bulle(IDEES.zones[z], 2600, true); dire(IDEES.zonesDit[z]); sonZone();
+    bulle(IDEES.zones[z], 2600, true); parle(IDEES.zonesDit[z], IDEES_FR.zonesDit[z]); sonZone();
     for (let i = 0; i < 18; i++) eclats.jaillir(Math.random() * L, H + 10, "rgba(255,255,255,.7)", 1, 1.6, .6);
     const cap = entre(0, 6.283);
     creerBanc(heros.x + Math.cos(cap) * vueR() * .8, heros.y + Math.sin(cap) * vueR() * .8, cap + Math.PI, 10, z === ZONE_DOREE);
@@ -287,9 +306,9 @@
     const [sx, sy] = ecran(heros.x, heros.y);
     eclats.jaillir(sx, sy, "#FFD34D", 26, 1.1); eclats.jaillir(sx, sy, "#FFFFFF", 14, 1.2);
     bulle(`¡Nivel ${heros.niveau + 1}!`, 2400, true);
-    dire(IDEES.evolution(NOM));
+    parle(IDEES.evolution(NOM), `${NOM_FR} a évolué !`);
     majBouton();
-    setTimeout(() => { if (!fini) { const t = IDEES.nouveauPouvoir(IDEES.pouvoirs[heros.niveau]); bulle(t, 2600, true); dire(t); } }, 2600);
+    setTimeout(() => { if (!fini) { const t = IDEES.nouveauPouvoir(IDEES.pouvoirs[heros.niveau]); bulle(t, 2600, true); parle(t, IDEES_FR.nouveauPouvoir(IDEES_FR.pouvoirs[heros.niveau])); } }, 2600);
   }
 
   // ---- Manger ----
@@ -302,7 +321,7 @@
     machoires.push({ x: bx, y: by, t: 0, r: hr() * .7 });
     compteurPop($("total"), bouchees, $("nb"));
     comboN = tJeu - dernierCombo < 1300 ? comboN + 1 : 1; dernierCombo = tJeu;
-    if (comboN === 5 && frenesi <= 0) { frenesi = 4; bulle(IDEES.frenesi, 1800, true); dire(IDEES.frenesi); sonEvolution(); vibrer(50); }
+    if (comboN === 5 && frenesi <= 0) { frenesi = 4; bulle(IDEES.frenesi, 1800, true); parle(IDEES.frenesi, IDEES_FR.frenesi); sonEvolution(); vibrer(50); }
     if (e.type === "proie" || e.type === "globo") {
       sonBouchee(comboN);
       eclats.jaillir(sx, sy, e.dore ? "#FFD34D" : (e.sp?.c || "#FFD23F"), 6, .6, .7);
@@ -312,7 +331,7 @@
       sonRevanche(); vibrer(60); secousse = DOUX ? 0 : .3; ralenti = .45;
       ARC.forEach((c) => eclats.jaillir(sx, sy, c, 5, 1));
       pop(e.x, e.y - e.r, IDEES.revanche, "#FFD34D", 30);
-      if (premiereRevanche) { premiereRevanche = false; dire(IDEES.revanche); }
+      if (premiereRevanche) { premiereRevanche = false; parle(IDEES.revanche, IDEES_FR.revanche); }
       grandir(4);
     } else mangerJefe(e, sx, sy);
   }
@@ -340,7 +359,7 @@
     pouvoirCharge = Math.min(1, pouvoirCharge + k);
     if (pouvoirCharge >= 1) {
       pouvoirPret = true; [784, 1046, 1318].forEach((f, i) => setTimeout(() => note(f, f * 1.2, .12, .1), i * 80)); vibrer(40);
-      bulle(IDEES.pret, 1600, true); dire(premierPret ? IDEES.pretToque : IDEES.pret); premierPret = false;
+      bulle(IDEES.pret, 1600, true); parle(premierPret ? IDEES.pretToque : IDEES.pret, premierPret ? IDEES_FR.pretToque : IDEES_FR.pret); premierPret = false;
     }
     majBouton();
   }
@@ -351,7 +370,7 @@
     pouvoirPret = false; pouvoirCharge = 0; pouvoirBloque = tJeu + 3500; majBouton();
     try { audio().resume?.(); } catch {}
     const k = heros.niveau, nom = IDEES.pouvoirs[k], R = hr(), VW = vitesseMax();
-    bulle(nom, 1600, true); dire(nom); vibrer(70); sonEvolution();
+    bulle(nom, 1600, true); parle(nom, IDEES_FR.pouvoirs[k]); vibrer(70); sonEvolution();
     const [sx, sy] = ecran(heros.x, heros.y);
     if (k === 0) { // Supermordisco : il fonce sur un ennemi (même un peu plus gros que lui) et le croque
       let cible = null, bd = vueR() * 1.1;
@@ -377,11 +396,11 @@
     for (let i = 0; i < 3; i++) ARC.forEach((c) => eclats.jaillir(sx, sy, c, 8, 1.4, 1.2));
     anneaux.push({ t: 0 });
     pop(e.x, e.y - e.r, "¡ÑAAAM!", "#FFD34D", 38);
-    bulle(IDEES.rey, 3500, true); dire(IDEES.rey);
+    bulle(IDEES.rey, 3500, true); parle(IDEES.rey, IDEES_FR.rey);
     heros.invul = 2;
     if (dernierTour()) {
       if (MODE_PARTIE) setTimeout(finirPartie, 3800);
-      else setTimeout(() => { if (!fini) { festin = true; ents.forEach((x) => { if (x.type === "gros") x.peur = true; }); dire(IDEES.festin); bulle(IDEES.festin, 2600, true); } }, 3600);
+      else setTimeout(() => { if (!fini) { festin = true; ents.forEach((x) => { if (x.type === "gros") x.peur = true; }); parle(IDEES.festin, IDEES_FR.festin); bulle(IDEES.festin, 2600, true); } }, 3600);
     }
   }
   function recracher(e, cx, cy) {
@@ -421,13 +440,14 @@
     ents = []; voile = 1; zonePrec = zone; zone = 0; zoneT = 0;
     for (let i = 0; i < 9; i++) creerProie(true);
     prochainDanger = tJeu + 3000;
-    bulle(IDEES.nouvelleDescente, 2600, true); dire(IDEES.nouvelleDescente);
+    bulle(IDEES.nouvelleDescente, 2600, true); parle(IDEES.nouvelleDescente, IDEES_FR.nouvelleDescente);
   }
 
   // ---- Fin ----
   const phraseFin = () => `${NOM} se ha comido ${bouchees} ${bouchees === 1 ? "pez" : "peces"}${jefeVaincu ? ` y ${aJefe(IDEES.jefe)}` : ""}.`;
-  function finirPartie() { if (fini) return; fini = true; finPartie({ titre: IDEES.rey, phrase: phraseFin() }); }
-  function terminer() { if (fini) return; fini = true; finDePause($("fin"), IDEES.rey, phraseFin()); }
+  const phraseFinFr = () => `${NOM_FR} a mangé ${bouchees} ${bouchees === 1 ? "poisson" : "poissons"}${jefeVaincu ? ` et ${IDEES_FR.jefe}` : ""}.`;
+  function finirPartie() { if (fini) return; fini = true; finPartie({ titre: IDEES.rey, phrase: phraseFin(), dit: IDEES_FR.rey + " " + phraseFinFr() }); }
+  function terminer() { if (fini) return; fini = true; finDePause($("fin"), IDEES.rey, phraseFin(), { dit: IDEES_FR.rey + " " + phraseFinFr() }); }
 
   // ---- Caméra ----
   const zoomCible = () => Math.min(L, H) * .085 * (1 + .9 * borne(Math.log(heros.m / m0) / Math.log(M_TOUR * 1.6), 0, 1)) / hr();
@@ -443,7 +463,7 @@
   for (let i = 0; i < 16; i++) ambiance.push(particule(true));
   if (MODE_PARTIE) setTimeout(() => { if (!fini) finirPartie(); }, DJ * 1.35); // filet : la partie se termine toujours
   else minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), surFin: terminer });
-  if (MODE_PARTIE) dire(IDEES.consigne); // dans la séance, la voix passe déjà
+  if (MODE_PARTIE) parle(IDEES.consigne, IDEES_FR.consigne); // dans la séance, la voix passe déjà
   let avant = performance.now();
   requestAnimationFrame(boucle);
 
@@ -573,7 +593,7 @@
         if (e.etaitDanger && !danger && mangeable && !e.peur && !(e.mareo > 0) && !(heros.super > 0)) {
           e.peur = true;
           const cle = e.type + (e.tier ?? "j");
-          if (!annonces.has(cle)) { annonces.add(cle); bulle(e.type === "jefe" ? IDEES.jefeMangeable : IDEES.peur, 2400, true); dire(IDEES.plusGrand); }
+          if (!annonces.has(cle)) { annonces.add(cle); bulle(e.type === "jefe" ? IDEES.jefeMangeable : IDEES.peur, 2400, true); parle(IDEES.plusGrand, IDEES_FR.plusGrand); }
         }
         if (danger) e.peur = false;
         if (!(e.mareo > 0) && !(heros.super > 0)) e.etaitDanger = danger;

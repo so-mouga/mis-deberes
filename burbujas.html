@@ -209,6 +209,11 @@
   const placeFan = (i, n) => L * (i + .5) / n;
   const acclamer = () => fans.forEach((f, i) => (f.saut = 1 + i * .08));
 
+  // ---- La voix parle français (LANGUE_JEUX, 29 nov.) ; le texte affiché reste en espagnol ----
+  const parle = (es, fr) => (JEUX_EN_ESPAGNOL ? dire(es) : direJeu(fr));
+  const nomFr = (a) => a.fr.charAt(0).toUpperCase() + a.fr.slice(1); // « Le jaguar »
+  const liberesFr = (n) => (n === 1 ? "Tu as libéré un animal" : `Tu as libéré ${n} animaux`);
+
   function liberer() {
     const G = geante, a = G.a;
     libres++; compteurPop($("total"), libres, $("nb")); $("dernier").src = imgAnimal(a.n);
@@ -221,11 +226,11 @@
       G.trio.forEach((n, k) => { libres++; volants.push({ a: animalN(n), x: G.x + (k ? 1 : -1) * G.r * .5, y: G.y, t: -.25 * (k + 1), depart: Math.random() * 6.28 }); });
       compteurPop($("total"), libres, $("nb")); secousse = 1; setTimeout(sonEclate, 300); vibrer([60, 50, 60, 50, 150]);
       confetti(G.x, G.y, 120, ["#E0453F", "#F2B90F", "#2E9E57", "#3FB8E8", "#B05BE0", "#fff"]);
-      bulle("¡La gran prisión está abierta!", 3000, true); dire(`¡Bravo! ¡${nom} y sus amigos son libres!`);
+      bulle("¡La gran prisión está abierta!", 3000, true); parle(`¡Bravo! ¡${nom} y sus amigos son libres!`, `Bravo ! ${nomFr(a)} et ses amis sont libres !`);
       volants.push({ a, x: G.x, y: G.y, t: 0, depart: Math.random() * 6.28 });
-      acclamer(); geante = null; gagner("¡La gran prisión está abierta!", `${nom} y sus amigos son libres.`); return;
+      acclamer(); geante = null; gagner("¡La gran prisión está abierta!", `${nom} y sus amigos son libres.`, `La grande prison est ouverte ! ${nomFr(a)} et ses amis sont libres.`); return;
     }
-    bulle(`¡${nom} es libre!`, 2400, true); dire(`¡${nom} es libre!`);
+    bulle(`¡${nom} es libre!`, 2400, true); parle(`¡${nom} es libre!`, `${nomFr(a)} est libre !`);
     volants.push({ a, x: G.x, y: G.y, t: 0, depart: Math.random() * 6.28 });
     acclamer();
     geante = null; nouvellesPortes();
@@ -255,11 +260,11 @@
   // ---- Un ballon qui éclate (par une bulle ou par un animal qui rebondit) ----
   function eclaterBallon(j) {
     const bl = ballons[j]; ballons.splice(j, 1); sonGlobo(); vibrer(15);
-    if (bl.type === "or") { confetti(bl.x, bl.yy, 30, ["#F2B90F", "#fff", "#F08A1C"]); pouvoir = { type: "or", t: 6 }; bulle("¡Súper burbujas!", 2000, true); dire("¡Súper burbujas!"); sonSpecial(); acclamer(); }
-    else if (bl.type === "arco") { confetti(bl.x, bl.yy, 36, ARC); pouvoir = { type: "arco", t: 5 }; bulle("¡Burbujas arcoíris!", 2000, true); dire("¡Burbujas arcoíris!"); sonSpecial(); acclamer(); }
+    if (bl.type === "or") { confetti(bl.x, bl.yy, 30, ["#F2B90F", "#fff", "#F08A1C"]); pouvoir = { type: "or", t: 6 }; bulle("¡Súper burbujas!", 2000, true); parle("¡Súper burbujas!", "Super bulles !"); sonSpecial(); acclamer(); }
+    else if (bl.type === "arco") { confetti(bl.x, bl.yy, 36, ARC); pouvoir = { type: "arco", t: 5 }; bulle("¡Burbujas arcoíris!", 2000, true); parle("¡Burbujas arcoíris!", "Bulles arc-en-ciel !"); sonSpecial(); acclamer(); }
     else if (bl.type === "gros") {
       confetti(bl.x, bl.yy, 40, ARC.concat("#fff")); sonSpecial(); vibrer([20, 30, 20]); acclamer();
-      bulle("¡Lluvia de globos!", 2000, true); dire("¡Lluvia de globos!");
+      bulle("¡Lluvia de globos!", 2000, true); parle("¡Lluvia de globos!", "Pluie de ballons !");
       for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28; ballons.push({ type: "mini", x: bl.x + Math.cos(a) * 20 * U, y: bl.yy + Math.sin(a) * 20 * U, vx: Math.cos(a) * 55 * U, vy: (Math.sin(a) * 40 - 25) * U, r: 13 * U, pv: 1, tremble: 0, c: ARC[k % ARC.length], ph: 0 }); }
     } else { confetti(bl.x, bl.yy, bl.type === "mini" ? 10 : 14, [bl.c, "#fff"]); pop(bl.x, bl.yy - bl.r, "¡Pop!", "#fff", 16); }
   }
@@ -331,7 +336,7 @@
     boss = { a, x: L / 2, y: -170 * U, cibleY: H * .18, r: 92 * U, pv: PV_BOSS, pvMax: PV_BOSS, debut: performance.now() - debutJeu,
       tremble: 0, phase: 0, rugit: 1.5, sens: 1, reprotT: 3, esquive: 0, esquiveT: 4, eclair: 0, etape: 0, vaincu: false };
     bouclier(4);
-    bulle("¡Llega el gran Nubarrón!", 2800, true); dire(`¡Oh, no! ¡El gran Nubarrón tiene ${a.es.startsWith("el ") ? "al " + a.es.slice(3) : "a " + a.es}! ¡Todos juntos, a disparar!`);
+    bulle("¡Llega el gran Nubarrón!", 2800, true); parle(`¡Oh, no! ¡El gran Nubarrón tiene ${a.es.startsWith("el ") ? "al " + a.es.slice(3) : "a " + a.es}! ¡Todos juntos, a disparar!`, `Oh non ! Le grand Nubarrón a attrapé ${a.fr} ! Tous ensemble, on tire !`);
     sonRugit(); secousse = .7; vibrer([40, 30, 40]);
     acclamer();
   }
@@ -341,17 +346,17 @@
     confetti(B.x, B.y, 160, ["#E0453F", "#F2B90F", "#2E9E57", "#3FB8E8", "#B05BE0", "#fff"]);
     eclats.jaillir(B.x, B.y, "#66728F", 30, 1.6, 1.6); eclats.jaillir(B.x, B.y, "#F2B90F", 20, 1.3, 1.2);
     secousse = 1; sonEclate(); setTimeout(sonEclate, 300); setTimeout(sonSpecial, 700); vibrer([60, 50, 60, 50, 150]);
-    bulle("¡Has vencido al Nubarrón!", 3200, true); dire(`¡Has vencido al gran Nubarrón! ¡${nomMaj(B.a)} es libre!`);
+    bulle("¡Has vencido al Nubarrón!", 3200, true); parle(`¡Has vencido al gran Nubarrón! ¡${nomMaj(B.a)} es libre!`, `Tu as battu le grand Nubarrón ! ${nomFr(B.a)} est libre !`);
     volants.push({ a: B.a, x: B.x, y: B.y, t: 0, depart: Math.random() * 6.28 });
     boss = null; fiesta = true; acclamer();
-    gagner("¡Has vencido al Nubarrón!", `¡${nomMaj(B.a)} es libre!`);
+    gagner("¡Has vencido al Nubarrón!", `¡${nomMaj(B.a)} es libre!`, `Tu as battu le grand Nubarrón ! ${nomFr(B.a)} est libre !`);
   }
   // ---- La fin de la partie : toujours une victoire. En partie, on prévient la séance après la petite fête. ----
-  function gagner(titre, phrase) {
+  function gagner(titre, phrase, dit) {
     victoire = true; fiesta = true;
     if (!MODE_PARTIE || finAnnoncee) return;
     finAnnoncee = true;
-    setTimeout(() => { fini = true; finPartie({ titre, phrase: phrase + " " + (libres === 1 ? "Has liberado a un animal." : `Has liberado a ${libres} animales.`) }); }, 2600);
+    setTimeout(() => { fini = true; finPartie({ titre, phrase: phrase + " " + (libres === 1 ? "Has liberado a un animal." : `Has liberado a ${libres} animales.`), dit: (dit ? dit + " " : "Bravo ! ") + liberesFr(libres) + "." }); }, 2600);
   }
   function lancerFinale() {
     bossFait = true;
@@ -359,20 +364,20 @@
     if (FINALE === "prision") {
       const star = VEDETTE ? animalN(VEDETTE) : prochainAnimal(), amis = [prochainAnimal().n, prochainAnimal().n];
       creerPrison(star, 96 * U, { trio: amis, finale: true });
-      bulle("¡La gran prisión!", 2600, true); dire(`¡La gran prisión! ¡Libera ${star.es.startsWith("el ") ? "al " + star.es.slice(3) : "a " + star.es} y a sus amigos!`);
+      bulle("¡La gran prisión!", 2600, true); parle(`¡La gran prisión! ¡Libera ${star.es.startsWith("el ") ? "al " + star.es.slice(3) : "a " + star.es} y a sus amigos!`, `La grande prison ! Libère ${star.fr} et ses amis !`);
       sonRugit(); secousse = .5; return;
     }
     // la dernière vague : 5 Nubarroncitos qui restent à l'écran jusqu'à ce qu'il les éclate
     finaleVague = { total: 5, lances: 0, prochain: 0, debut: performance.now() - debutJeu, eclatesAvant: minisEclates };
     vagueFin = Infinity; minis.forEach((m) => (m.etat = "part")); // ceux de la surprise s'en vont
-    bulle("¡La última ola!", 2400, true); dire("¡La última ola de Nubarroncitos! ¡Explótalos todos!"); sonRugit(); secousse = .5;
+    bulle("¡La última ola!", 2400, true); parle("¡La última ola de Nubarroncitos! ¡Explótalos todos!", "La dernière vague de Nubarroncitos ! Éclate-les tous !"); sonRugit(); secousse = .5;
   }
   // La surprise du milieu de partie (une seule) : des Nubarroncitos, une pluie de ballons, ou des portes magiques.
   function lancerSurprise() {
     surpriseFaite = true;
-    if (SURPRISE === "minis") { vagueFin = performance.now() - debutJeu + 9000; prochainMini = 0; bulle("¡Nubarroncitos!", 2000, true); dire("¡Oh, no! ¡Nubarroncitos! ¡Explótalos!"); }
-    else if (SURPRISE === "lluvia") { lancerBallon("gros"); for (let k = 0; k < 5; k++) setTimeout(() => lancerBallon("n"), k * 250); fiestaT = 7; bulle("¡Lluvia de globos!", 2000, true); dire("¡Lluvia de globos!"); }
-    else { porteMagique = true; nouvellesPortes(); bulle("¡Puertas mágicas!", 2000, true); dire("¡Puertas mágicas!"); }
+    if (SURPRISE === "minis") { vagueFin = performance.now() - debutJeu + 9000; prochainMini = 0; bulle("¡Nubarroncitos!", 2000, true); parle("¡Oh, no! ¡Nubarroncitos! ¡Explótalos!", "Oh non ! Des Nubarroncitos ! Éclate-les !"); }
+    else if (SURPRISE === "lluvia") { lancerBallon("gros"); for (let k = 0; k < 5; k++) setTimeout(() => lancerBallon("n"), k * 250); fiestaT = 7; bulle("¡Lluvia de globos!", 2000, true); parle("¡Lluvia de globos!", "Pluie de ballons !"); }
+    else { porteMagique = true; nouvellesPortes(); bulle("¡Puertas mágicas!", 2000, true); parle("¡Puertas mágicas!", "Portes magiques !"); }
     sonSpecial();
   }
   // La garantie des fins : la vie ne reste jamais au-dessus d'une ligne qui finit à zéro avant la fin (il gagne toujours),
@@ -476,7 +481,7 @@
     // début et fin de vague
     if (vague + 1 < VAGUES.length && ecoule >= VAGUES[vague + 1]) {
       vague++; vagueFin = ecoule + VAGUE_DUREE; prochainMini = ecoule;
-      bulle("¡Llegan los Nubarroncitos!", 2400, true); dire("¡Oh, no! ¡Los Nubarroncitos hacen travesuras! ¡Explótalos!");
+      bulle("¡Llegan los Nubarroncitos!", 2400, true); parle("¡Oh, no! ¡Los Nubarroncitos hacen travesuras! ¡Explótalos!", "Oh non ! Les Nubarroncitos font des bêtises ! Éclate-les !");
       sonRugit(); secousse = .3;
     }
     if (finaleVague) { // la dernière vague : 5 Nubarroncitos, un par un
@@ -486,8 +491,8 @@
       if (ecoule > BOSS_FIN - 1500 && minis.length && !(F.pouf > ecoule)) { F.pouf = ecoule + 250; eclaterMini(minis.length - 1); }
       if (F.lances === F.total && !minis.length && !victoire) {
         for (let k = 0; k < 6; k++) setTimeout(() => { confetti(L * (.15 + Math.random() * .7), H * (.15 + Math.random() * .35), 40, ARC.concat("#fff")); sonGlobo(); }, k * 220);
-        bulle("¡Adiós, Nubarroncitos!", 3000, true); dire("¡Adiós, Nubarroncitos! ¡Bravo!"); sonSpecial(); vibrer([40, 40, 120]); acclamer();
-        gagner("¡Adiós, Nubarroncitos!", "¡Los has explotado todos!");
+        bulle("¡Adiós, Nubarroncitos!", 3000, true); parle("¡Adiós, Nubarroncitos! ¡Bravo!", "Au revoir, les Nubarroncitos ! Bravo !"); sonSpecial(); vibrer([40, 40, 120]); acclamer();
+        gagner("¡Adiós, Nubarroncitos!", "¡Los has explotado todos!", "Au revoir, les Nubarroncitos ! Tu les as tous éclatés !");
       }
     }
     if (ecoule < vagueFin && !finaleVague && ecoule >= prochainMini && minis.length < 3 && !fini) {
@@ -866,12 +871,14 @@
   }
   requestAnimationFrame(boucle);
   bulle("Mueve el cañón con el dedo", 3000);
-  dire(MODE_PARTIE ? "¡Libera a tus animales!" : "¡Cañón de burbujas! Mueve el cañón con el dedo. Pasa por las puertas mágicas y libera a tus animales.");
+  parle(MODE_PARTIE ? "¡Libera a tus animales!" : "¡Cañón de burbujas! Mueve el cañón con el dedo. Pasa por las puertas mágicas y libera a tus animales.",
+    MODE_PARTIE ? "Libère tes animaux !" : "Le canon à bulles ! Bouge le canon avec ton doigt. Passe par les portes magiques et libère tes animaux.");
 
   // ---- Minuteur : 3 min, « ¡Último minuto! » 30 s avant, puis la ballena ----
   // En partie, la vraie fin (gagner) arrive avant : le minuteur n'est qu'un filet, 6 s plus tard.
-  minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto! ¡Vamos, todos juntos!", duree: DUREE_JEU + (MODE_PARTIE ? 6000 : 0),
-    surFin: () => { fini = true; finDePause($("fin"), "¡Qué buen rescate!", (libres === 1 ? "Has liberado a un animal" : `Has liberado a ${libres} animales`) + (victoire ? " y has vencido al gran Nubarrón." : ".")); } });
+  minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto! ¡Vamos, todos juntos!", annonceFr: "Dernière minute ! Allez, tous ensemble !", duree: DUREE_JEU + (MODE_PARTIE ? 6000 : 0),
+    surFin: () => { fini = true; finDePause($("fin"), "¡Qué buen rescate!", (libres === 1 ? "Has liberado a un animal" : `Has liberado a ${libres} animales`) + (victoire ? " y has vencido al gran Nubarrón." : "."),
+      { dit: "Quel beau sauvetage ! " + liberesFr(libres) + (victoire ? " et tu as battu le grand Nubarrón." : ".") }); } });
   if (TEST_RAPIDE || MODE_PARTIE) window.burbujas = {
     finale: FINALE, surprise: SURPRISE, ordre: ORDRE, get victoire2() { return victoire; }, get finaleVague() { return finaleVague && minis.length; },
     get gpv() { return geante ? Math.round(geante.pv) + "/" + geante.pvMax + (geante.finale ? " finale" : "") : null; },

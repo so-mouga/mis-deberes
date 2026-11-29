@@ -12,11 +12,11 @@
 const MiniPartidas = (() => {
   const P = new URLSearchParams(location.search);
   const JEUX = [
-    { id: "minero", page: "minero.html", nom: "El pequeño minero", fond: "#E9D3B8" },
-    { id: "guardianes", page: "guardianes.html", nom: "Los guardianes", fond: "#E4DDF7" },
-    { id: "burbujas", page: "burbujas.html", nom: "Cañón de burbujas", fond: "#CFE8FF" },
-    { id: "caminos", page: "tres-caminos.html", nom: "Tres caminos", fond: "#CFF2DD" },
-    { id: "devora", page: "devora.html", nom: "¡Ñam!", fond: "#BFE6F2" }, // le requin (28 nov. 2026)
+    { id: "minero", page: "minero.html", nom: "El pequeño minero", nomFr: "Le petit mineur", fond: "#E9D3B8" },
+    { id: "guardianes", page: "guardianes.html", nom: "Los guardianes", nomFr: "Les gardiens", fond: "#E4DDF7" },
+    { id: "burbujas", page: "burbujas.html", nom: "Cañón de burbujas", nomFr: "Le canon à bulles", fond: "#CFE8FF" },
+    { id: "caminos", page: "tres-caminos.html", nom: "Tres caminos", nomFr: "Les trois chemins", fond: "#CFF2DD" },
+    { id: "devora", page: "devora.html", nom: "¡Ñam!", nomFr: "Miam !", fond: "#BFE6F2" }, // le requin (28 nov. 2026)
   ];
   // Les jeux que la page des parents connaissait quand la liste a été enregistrée (« conocidos ») ; un jeu ajouté depuis
   // est permis d'office. Les listes enregistrées avant le 28 nov. ne connaissaient que les 4 premiers.
@@ -100,7 +100,7 @@ const MiniPartidas = (() => {
     const proposes = [premier, ...autres].slice(0, 3);
     if (proposes.length === 1) return Promise.resolve(premier);
     v.innerHTML = `<h2>¿A qué juegas?</h2><div class="choix-jeux"></div>`;
-    dire("¿A qué juegas? " + proposes.map((j) => j.nom).join(", o ") + ".");
+    dire("À quoi tu joues ? " + proposes.map((j) => j.nomFr).join(", ou ") + " ?", "fr-FR"); // la voix des jeux parle français (29 nov.)
     return new Promise((ok) => proposes.forEach((j) => {
       const b = document.createElement("button"); b.className = "carte-jeu"; b.style.background = j.fond; b.textContent = j.nom;
       b.addEventListener("click", () => { sonTouche(); ok(j); });
@@ -132,7 +132,7 @@ const MiniPartidas = (() => {
     const cadre = document.createElement("iframe");
     cadre.className = "cadre-jeu"; cadre.title = jeu.nom; cadre.allow = "autoplay"; cadre.src = src;
     v.append(cadre);
-    dire(jeu.nom + ". ¡A jugar!");
+    dire((jeu.nomFr.endsWith("!") ? jeu.nomFr : jeu.nomFr + ".") + " À toi de jouer !", "fr-FR");
     const fin = await new Promise((ok) => {
       const filet = setTimeout(() => ok({}), (duree === "longue" ? 2 * 150 : 2 * 60) * 1000 + 30000); // si le jeu ne répond plus
       function ecoute(ev) {
