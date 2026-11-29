@@ -92,6 +92,10 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
 .cesoir .quoi{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px}
 .cesoir p{color:var(--encre-2)}
 .cesoir .lien{display:inline-block;margin-top:12px}
+/* Mode solo (téléphone de Dorian) : pas de menu ni de choix de langue ; un grand bouton de retour */
+html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
+.page.solo .retour-dorian{width:100%;min-height:52px;margin-top:16px;font-size:17px}
+.page.solo .erreur{color:#B3261E}
 .cesoir .titre-auj{display:block;font-size:18px;margin-bottom:4px}
 .liste-auj{list-style:none;display:flex;flex-direction:column}
 .liste-auj li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--trait)}
@@ -307,7 +311,7 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       gMis: "Les séances de devoirs", misLab: "Devoirs par séance", misAide: "À chaque fois qu'il appuie sur « ¡A los deberes! ». Après votre liste du jour, l'appli choisit toute seule (sans limite).",
       jeuMisLab: "Jeu entre les devoirs", jeuCourt: "Court · 2–3 min", jeuLong: "Long · 5 min",
       cesoirN: (n) => `Ce soir, Dorian fait ${n} devoir${n > 1 ? "s" : ""} :`, cesoirFini: "Ce soir, tout est fait :",
-      listeAuj: "La liste d'aujourd'hui", jAjout: "Pour lui donner des devoirs précis aujourd'hui, ajoute-les :", jFait: "Dorian a fait", jProch: "Prochaine séance", jEnsuite: "Ensuite", jAuto: (n) => `Pas de liste aujourd'hui : l'appli choisit, ${n} par séance.`, jFini: "La liste du jour est faite. Les séances suivantes : l'appli choisit.",
+      listeAuj: "La liste d'aujourd'hui", volverDorian: "Revenir à l'accueil de Dorian", soloPasConnecte: "Ce téléphone n'est pas connecté : les devoirs ne peuvent pas être choisis ici.", soloPasGarde: "Pas enregistré (pas d'internet ?). Réessaie avec du réseau.", soloAide: "Ce que tu choisis vaut pour tous les téléphones (aussi celui de la grand-mère).", jAjout: "Pour lui donner des devoirs précis aujourd'hui, ajoute-les :", jFait: "Dorian a fait", jProch: "Prochaine séance", jEnsuite: "Ensuite", jAuto: (n) => `Pas de liste aujourd'hui : l'appli choisit, ${n} par séance.`, jFini: "La liste du jour est faite. Les séances suivantes : l'appli choisit.",
       ajMat: "+ matière", ajTheme: "+ un thème précis…", retirer: "Retirer", auChoix: "l'appli choisit le thème",
       cesoirLab: "Ce soir, Dorian fait :", dejaFait: "Ce soir, Dorian a déjà fait :", changer: "Choisir une autre leçon pour ce soir", auto: "Automatique (conseillé)",
       r_forzada: "Choisie par un parent pour ce soir.", r_plan: "Prévue au planning d'aujourd'hui.", r_examen: (d) => `Examen ${d} : cette matière passe avant.`,
@@ -358,7 +362,7 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       gMis: "Las sesiones de deberes", misLab: "Deberes por sesión", misAide: "Cada vez que toca «¡A los deberes!». Después de vuestra lista del día, la app elige sola (sin límite).",
       jeuMisLab: "Juego entre deberes", jeuCourt: "Corto · 2–3 min", jeuLong: "Largo · 5 min",
       cesoirN: (n) => `Hoy, Dorian hace ${n} ${n > 1 ? "deberes" : "deber"}:`, cesoirFini: "Hoy, todo está hecho:",
-      listeAuj: "La lista de hoy", jAjout: "Para darle deberes concretos hoy, añádelos:", jFait: "Dorian ha hecho", jProch: "Próxima sesión", jEnsuite: "Después", jAuto: (n) => `Hoy no hay lista: la app elige, ${n} por sesión.`, jFini: "La lista del día está hecha. Las sesiones siguientes: elige la app.",
+      listeAuj: "La lista de hoy", volverDorian: "Volver al inicio de Dorian", soloPasConnecte: "Este móvil no está conectado: los deberes no se pueden elegir aquí.", soloPasGarde: "No se ha podido guardar (¿sin conexión?). Inténtalo otra vez con conexión.", soloAide: "Lo que elijas vale para todos los móviles (también el de la abuela).", jAjout: "Para darle deberes concretos hoy, añádelos:", jFait: "Dorian ha hecho", jProch: "Próxima sesión", jEnsuite: "Después", jAuto: (n) => `Hoy no hay lista: la app elige, ${n} por sesión.`, jFini: "La lista del día está hecha. Las sesiones siguientes: elige la app.",
       ajMat: "+ asignatura", ajTheme: "+ un tema concreto…", retirer: "Quitar", auChoix: "la app elige el tema",
       cesoirLab: "Hoy, Dorian hace:", dejaFait: "Hoy, Dorian ya ha hecho:", changer: "Elegir otra lección para hoy", auto: "Automático (recomendado)",
       r_forzada: "Elegida por papá o mamá para hoy.", r_plan: "Prevista en la planificación de hoy.", r_examen: (d) => `Examen ${d}: esta asignatura va primero.`,
@@ -399,6 +403,11 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
   };
   const CLE_LANGUE = "dorian.papas.idioma";
   let LANGUE = (() => { try { return localStorage.getItem(CLE_LANGUE); } catch { return null; } })() || ((navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "es");
+  // « Elegir los deberes de hoy » depuis le téléphone de Dorian (29 nov. 2026) : après le calcul de l'accueil,
+  // seulement la carte « La lista de hoy », en espagnol, sans code ni menu, et un bouton pour revenir à l'accueil.
+  // Le calcul de l'accueil pose dorian.papas.solo (une heure limite, 10 min) dans cet onglet : sans lui, pas de mode solo.
+  const SOLO = new URLSearchParams(location.search).get("solo") === "hoy" && (() => { try { return +sessionStorage.getItem("dorian.papas.solo") > Date.now(); } catch { return false; } })();
+  if (SOLO) { LANGUE = "es"; document.documentElement.classList.add("solo"); }
   // Typographie française : espace insécable avant : ; ? ! » et après «.
   const nbsp = (x) => (LANGUE === "fr" && typeof x === "string" ? x.replace(/ ([:;?!»])/g, " $1").replace(/« /g, "« ") : x);
   const t = (k, ...a) => { const v = T[LANGUE][k]; return nbsp(typeof v === "function" ? v(...a) : v ?? k); };
@@ -625,6 +634,23 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       ${venir.length ? `<ul class="carte liste">${venir.map((v) => `<li><div class="ligne"><span class="t"><b>${t("examen")} · ${t(v.m)}</b><small>${t("themesN", leconsDe(v.m).filter((k) => auProgramme(k) && !Deberes.estMelange(k)).length)}</small></span><span class="q">${quand(v.d)}</span></div></li>`).join("")}</ul>` : `<p class="carte rien">${t("rienAVenir")}</p>`}`;
   }
 
+  // Le mode solo (téléphone de Dorian) : la carte « La lista de hoy » seule, puis le retour.
+  function pageSolo() {
+    const carte = (pageHoy().match(/<section class="carte cesoir"[\s\S]*?<\/section>/) || [""])[0];
+    return `<div class="page solo"><h1>${t("hoy")}</h1>${carte}<p class="petit">${t("soloAide")}</p>
+      <p class="petit erreur" id="msgSolo" role="alert"></p>
+      <button class="btn prim retour-dorian" id="volverDorian">${t("volverDorian")}</button></div>`;
+  }
+  // Revenir à l'accueil de Dorian : d'abord ce qui n'est pas encore parti (sinon son accueil montrerait l'ancienne liste).
+  async function volverDorian() {
+    const b = $("volverDorian"); if (b) b.disabled = true;
+    clearTimeout(minuterie);
+    if (lireLocal(PENDIENTE, null)) await envoyer();
+    if (lireLocal(PENDIENTE, null)) { $("msgSolo").textContent = t("soloPasGarde"); if (b) b.disabled = false; return; }
+    try { sessionStorage.removeItem("dorian.papas.solo"); } catch {}
+    location.replace("index.html");
+  }
+
   // ================= Leçons =================
   function pageLecons() {
     let h = `<h1>${t("lecons")}</h1><p class="intro">${t("lecIntro")}</p>`;
@@ -764,13 +790,13 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
   }
   function afficher() {
     if ($("contenu").hidden) return textesFixes();
-    page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "hoy";
+    page = SOLO ? "hoy" : PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "hoy";
     const liens = PAGES.map((k) => `<a href="#${k}"${k === page ? ' aria-current="page"' : ""}>${ICONES[k]}<span>${t(k)}</span></a>`).join("");
     $("nav").innerHTML = liens;
     $("onglets").innerHTML = liens;
     // On garde ce qui est en train d'être tapé (le nom d'un téléphone) d'un affichage à l'autre.
     const nomEnCours = $("nomAppareil")?.value || "";
-    $("main").innerHTML = `<div class="page">${({ hoy: pageHoy, lecons: pageLecons, semaine: pageSemaine, reglages: pageReglages })[page]()}</div>`;
+    $("main").innerHTML = SOLO ? pageSolo() : `<div class="page">${({ hoy: pageHoy, lecons: pageLecons, semaine: pageSemaine, reglages: pageReglages })[page]()}</div>`;
     if ($("nomAppareil")) $("nomAppareil").value = nomEnCours;
     if (page === "reglages" && lienCree) dessinerQR();
     textesFixes();
@@ -803,6 +829,7 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     if (el("#creerLien")) return creerLien();
     if (el("#partager")) { navigator.share?.({ title: t("marque"), text: t("partageTexte"), url: lienCree }).catch(() => {}); return; }
     if ((x = el("#copier"))) { navigator.clipboard.writeText(lienCree).then(() => { x.textContent = t("copie"); }).catch(() => prompt(t("copierPrompt"), lienCree)); return; }
+    if (el("#volverDorian")) return volverDorian();
     if (el("#changerCode")) return demanderCode("choisir");
     if (el("#verrouiller")) { sessionStorage.removeItem(OUVERT); return demanderCode(); }
     if (el("#deconnecter")) { if (!confirm(t("deconnecterConfirm"))) return; Sync.debrancher(); sessionStorage.removeItem(OUVERT); return montrer("ecranLien"); }
@@ -946,7 +973,9 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
   function ouvrir() { montrer("contenu"); charger(); }
 
   textesFixes();
-  if (!Sync.lien()) montrer("ecranLien");
+  if (SOLO && !Sync.lien()) { montrer("contenu"); $("main").innerHTML = `<div class="page solo"><h1>${t("hoy")}</h1><p class="carte rien">${t("soloPasConnecte")}</p><button class="btn prim retour-dorian" id="volverDorian">${t("volverDorian")}</button></div>`; }
+  else if (SOLO) ouvrir(); // le calcul de l'accueil a servi de code
+  else if (!Sync.lien()) montrer("ecranLien");
   else if (sessionStorage.getItem(OUVERT)) ouvrir();
   else demanderCode();
 </script>

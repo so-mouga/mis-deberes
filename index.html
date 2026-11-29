@@ -81,6 +81,9 @@
   .gate input.faux{animation:non .35s}
   @keyframes non{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
   .gate .gros{max-width:320px}
+  .gate-calc{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+  .gate-calc[hidden]{display:none}
+  .gate-calc .gros{width:100%;min-height:68px;font-size:21px;padding:0 12px}
 </style>
 </head>
 <body>
@@ -105,10 +108,17 @@
 <!-- Pour un adulte : ouvrir les jeux pour la journée (jour sans devoirs, week-end…). Un calcul que Dorian ne sait pas encore faire. -->
 <section class="gate" id="gate" hidden>
   <h2>Para papá o mamá</h2>
-  <p>Para abrir un juego de 10 minutos (un día sin deberes, por ejemplo), resuelve:</p>
-  <span class="calc" id="calc"></span>
-  <input id="rep" type="number" inputmode="numeric" autocomplete="off" aria-label="Resultado">
-  <button class="gros" id="valider">Abrir 10 minutos</button>
+  <div class="gate-calc" id="gateCalc">
+    <p>Para elegir los deberes de hoy o abrir un juego de 10 minutos, resuelve:</p>
+    <span class="calc" id="calc"></span>
+    <input id="rep" type="number" inputmode="numeric" autocomplete="off" aria-label="Resultado">
+    <button class="gros" id="valider">Seguir</button>
+  </div>
+  <!-- Le calcul est juste : deux choix (29 nov. 2026, demande de Kevin pour Blanca) -->
+  <div class="gate-calc" id="gateChoix" hidden>
+    <button class="gros" id="choisirDeberes">Elegir los deberes de hoy</button>
+    <button class="gros vert" id="ouvrir10">Un juego (10 minutos)</button>
+  </div>
   <button class="gros clair" id="annuler">Cancelar</button>
 </section>
 
@@ -162,11 +172,18 @@
   }
   function ouvrirGate() {
     dire("Este botón es para papá o mamá.");
-    nouveauCalcul(); $("gate").hidden = false;
+    nouveauCalcul(); $("gateCalc").hidden = false; $("gateChoix").hidden = true; $("gate").hidden = false;
   }
   $("annuler").addEventListener("click", () => { $("gate").hidden = true; });
+  $("ouvrir10").addEventListener("click", () => { ouvrirJuegosHoy(); $("gate").hidden = true; afficherJuegos(); });
+  // Les devoirs du jour se choisissent dans la carte de la page des parents (même réglage, parti dans le Sheet) ;
+  // le calcul vaut code pendant 10 minutes, dans cet onglet seulement.
+  $("choisirDeberes").addEventListener("click", () => {
+    try { sessionStorage.setItem("dorian.papas.solo", String(Date.now() + 10 * 60000)); } catch {}
+    location.href = "papas.html?solo=hoy";
+  });
   $("valider").addEventListener("click", () => {
-    if (+$("rep").value === attendu) { ouvrirJuegosHoy(); $("gate").hidden = true; afficherJuegos(); sonBien(); return; }
+    if (+$("rep").value === attendu) { $("gateCalc").hidden = true; $("gateChoix").hidden = false; sonBien(); return; }
     $("rep").classList.remove("faux"); void $("rep").offsetWidth; $("rep").classList.add("faux");
     setTimeout(nouveauCalcul, 400);
   });
