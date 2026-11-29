@@ -394,10 +394,13 @@ const Deberes = (() => {
     const E = (k) => etatLecon(temas[k], hoy);
     const used = [], liste = [];
     const libres = [...prefer];
+    const gardes = [...garder];
     itemsDuJour(ajustes, hoy).forEach((it, i) => {
-      const g = garder[i];
+      // Un élément fait (ou en cours) garde sa leçon, même si la liste a bougé (un parent a retiré une ligne avant).
+      const gi = gardes.findIndex((g) => g && g.it === it && LECONS[g.id] && !used.includes(g.id) && (g.fait || tenir.includes(g.id)));
+      const g = gi >= 0 ? gardes.splice(gi, 1, null)[0] : null;
       let id = null;
-      if (g && g.it === it && LECONS[g.id] && !used.includes(g.id) && (g.fait || tenir.includes(g.id))) id = g.id;
+      if (g) id = g.id;
       else if (LECONS[it]) id = used.includes(it) ? null : it;
       else {
         const toutes = Object.keys(LECONS).filter((k) => k !== REPASO && matiereDe(k) === it && !used.includes(k));
