@@ -20,28 +20,30 @@
   /* Las misiones de hoy (29 nov. 2026, BRIEF-misiones.md) : tout le chemin de la soirée jusqu'au drapeau d'arrivée */
   .hoy{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
   .hoy span{color:var(--jaune)}
-  .liste-missions{display:flex;flex-direction:column;gap:5px}
-  .liste-missions .mi{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 12px 6px 10px;border-radius:16px;background:var(--page-fonce);box-shadow:0 4px 0 var(--page-ombre);font-weight:800;font-size:19px;line-height:1.1}
-  .liste-missions .mi .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--marine);font-weight:900;font-size:18px}
-  .liste-missions .mi small{display:block;font-size:14px;font-weight:600;color:var(--encre-douce);margin-top:2px}
-  .liste-missions .mi.faite{background:var(--vert);box-shadow:0 4px 0 var(--vert-f)}
-  .liste-missions .mi.faite .n{color:var(--vert)}
-  .liste-missions .mi.faite small{color:#DDF5E5}
-  .liste-missions .mi.ici{outline:3px solid var(--jaune);outline-offset:2px}
-  .liste-missions .mi-jeu{display:flex;align-items:center;gap:8px;height:20px;padding-left:16px;color:var(--jaune);font-size:15px;font-weight:700}
-  .liste-missions .mi-jeu svg{width:20px;height:20px}
-  .liste-missions .mi-jeu em{font-style:normal;color:var(--encre-douce)}
-  .liste-missions .mi-jeu.faite{opacity:.5}
-  .liste-missions .mi-fin{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:16px;border:3px dashed rgba(255,255,255,.35);font-weight:800;font-size:17px}
-  .liste-missions .mi-fin svg{width:22px;height:22px}
-  .liste-missions .mi-fin em{font-style:normal}
-  .liste-missions .mi-fin.gagne{border:0;background:var(--jaune);color:var(--marine);box-shadow:0 4px 0 var(--jaune-f)}
-  /* 3 missions : plus serré, pour que rien ne défile en 360 × 640 */
-  .liste-missions.trois .mi{min-height:48px;padding:4px 12px 4px 10px}
-  .liste-missions.trois .mi-jeu{height:16px}
-  .liste-missions.trois .mi-jeu em{display:none}
-  .liste-missions.trois .mi-fin{min-height:36px}
-  .liste-missions.fini .mi small{display:none}
+  /* Las sesiones del día (29 nov. 2026, maquette/sesiones.html) : toute la liste du jour ; la prochaine séance dans le cadre « AHORA » */
+  .jour{display:flex;flex-direction:column;gap:5px}
+  .jf{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:14px;background:var(--page-fonce);font-weight:800;font-size:16px;line-height:1.1}
+  .jf .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--marine);font-weight:900;font-size:15px}
+  .jf small{font-size:13px;font-weight:600;color:var(--encre-douce)}
+  .jf.faite{background:transparent;color:var(--encre-douce);min-height:30px;padding:0 10px}
+  .jf.faite .n{background:var(--vert);color:#fff}
+  .jf.apres{background:rgba(255,255,255,.07);min-height:36px;color:#DCE3F5}
+  .ahora{border:3px solid var(--jaune);border-radius:18px;padding:20px 5px 5px;margin-top:8px;position:relative;display:flex;flex-direction:column;gap:5px}
+  .ahora>em{position:absolute;top:-1px;left:12px;transform:translateY(-50%);background:var(--jaune);color:var(--marine);font-style:normal;font-weight:900;font-size:13px;padding:2px 10px;border-radius:10px;letter-spacing:.02em}
+  .ahora .jf{min-height:50px;font-size:18px}
+  .ahora .jf:not(.faite) small{display:block;margin-top:2px}
+  .ahora .jf.faite{min-height:34px;background:transparent}
+  .ahora .entre{display:flex;align-items:center;gap:6px;padding-left:12px;font-size:13px;font-weight:700;color:var(--encre-douce);height:14px}
+  .ahora .entre svg{width:16px;height:16px;color:var(--jaune)}
+  .jour.serre .jf.apres{min-height:32px}
+  .jour.serre .ahora .jf{min-height:44px}
+  /* Une longue liste : tout se resserre pour tenir sans défiler (360 × 640) */
+  body.longue .centre{gap:10px}
+  body.longue .centre .gros{min-height:66px;font-size:28px}
+  body.longue .jf.apres{min-height:32px}
+  body.longue .ahora .jf{min-height:44px}
+  body.longue .noche{min-height:38px}
+  body.longue .cerrado.mayor{min-height:36px}
   /* Le résumé pour l'adulte, quand tout est fini (le même qu'à la fin de la séance) */
   .adulte{width:100%;background:#F6F2E8;color:var(--marine);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
   .adulte .ad-t{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5A6378}
@@ -90,7 +92,7 @@
 
   <div class="centre">
     <h2 class="hoy" id="hoy"></h2>
-    <div class="liste-missions" id="misiones" aria-label="Misiones de hoy"></div>
+    <div class="jour" id="misiones" aria-label="Deberes de hoy"></div>
     <div id="resume"></div>
     <a class="gros" id="go">¡A la misión 1!</a>
     <div id="juegos"></div>
@@ -115,7 +117,7 @@
 <script src="maths.js?v=17"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=8"></script>
-<script src="deberes.js?v=9"></script>
+<script src="deberes.js?v=10"></script>
 <script>const NE_PAS_VERROUILLER = true;</script>
 <script src="pause-commun.js?v=7"></script>
 <script>
@@ -147,7 +149,8 @@
   function afficherNoche() {
     const d = new Date(), soir = d.getHours() * 60 + d.getMinutes() >= 19 * 60 + 30 || new URLSearchParams(location.search).has("noche");
     $("noche").classList.toggle("soir", soir);
-    if (soir && Deberes.toutFini(Deberes.plan())) $("go").before($("noche")); // devoirs faits : l'histoire d'abord
+    const j = Deberes.jourEtat(); // devoirs du jour faits : l'histoire d'abord
+    if (soir && (Deberes.listeFinie(j) || (!j.liste.length && j.faits.length))) $("go").before($("noche"));
   }
   afficherNoche();
   let attendu;
@@ -168,33 +171,54 @@
     setTimeout(nouveauCalcul, 400);
   });
 
-  // Las misiones de hoy (29 nov. 2026) : le plan de la soirée (deberes.js), la prochaine mission, et « ¡Todo terminado! ».
-  let ID, P;
-  const NOMBRES = ["", "una", "dos", "tres"];
+  // Las sesiones del día (29 nov. 2026, maquette/sesiones.html) : toute la liste du jour (pour Dorian et pour sa
+  // grand-mère), la prochaine séance dans le cadre « AHORA », et le bouton toujours là (après la liste : « ¡Más deberes! »).
+  let ID, J, SE;
+  const NOMBRES = ["", "uno", "dos", "tres"];
+  const echapper = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ligne = (id, cls, n, long) => {
+    const { mat, sujet } = Deberes.nomMission(id);
+    const s = sujet ? (long ? `<small>${echapper(sujet)}</small>` : ` <small>· ${echapper(sujet)}</small>`) : "";
+    return `<div class="jf${cls}"><span class="n">${n}</span><span>${mat}${s}</span></div>`;
+  };
   function afficher() {
-    P = Deberes.plan();
-    const n = P.ids.length, fini = Deberes.toutFini(P);
-    ID = LECONS[DEMANDEE] ? DEMANDEE : Deberes.prochaine(P) || P.ids[0];
-    const k = P.ids.indexOf(ID) + 1 || P.ids.filter((x) => P.faites[x]).length + 1;
-    $("hoy").innerHTML = fini ? "¡Todo terminado!" : `Hoy: <span>${n} ${n > 1 ? "misiones" : "misión"}</span>`;
-    $("misiones").innerHTML = Deberes.htmlMissions(P, { sujets: true });
-    $("misiones").classList.toggle("trois", n > 2 || fini); // serrée : 3 missions, ou le résumé adulte en dessous
-    $("misiones").classList.toggle("fini", fini);
-    $("resume").innerHTML = fini ? Deberes.htmlResume(Deberes.resumeMissions(P)) : "";
-    $("resume").hidden = !fini;
-    $("go").hidden = fini;
-    $("go").textContent = n > 1 ? `¡A la misión ${k}!` : "¡A los deberes!";
+    J = Deberes.jourEtat();
+    SE = Deberes.seanceSuivante(J);
+    const liste = J.liste, faits = liste.filter((x) => x.fait).length, enCours = SE.ids.some((k) => SE.faites[k]);
+    ID = LECONS[DEMANDEE] ? DEMANDEE : SE.ids.find((k) => !SE.faites[k]) || SE.ids[0];
+    const fini = liste.length && faits === liste.length;
+    $("hoy").innerHTML = !liste.length
+      ? (J.faits.length ? `Hoy: <span>${J.faits.length} ${J.faits.length > 1 ? "hechos" : "hecho"}</span>` : "")
+      : fini ? `Hoy: <span>¡todo hecho!</span>` : faits ? `Hoy: <span>quedan ${liste.length - faits}</span>` : `Hoy: <span>${liste.length} ${liste.length > 1 ? "deberes" : "deber"}</span>`;
+    $("hoy").hidden = !$("hoy").innerHTML;
+    const dansSeance = (i) => SE.li.includes(i);
+    const faitsHtml = liste.map((x, i) => ({ x, i })).filter(({ x, i }) => x.fait && !dansSeance(i));
+    let h = faitsHtml.length > 3
+      ? `<div class="jf faite"><span class="n">✓</span><span>${faitsHtml.length} deberes hechos</span></div>`
+      : faitsHtml.map(({ x }) => ligne(x.id, " faite", "✓")).join("");
+    const lab = SE.auto && liste.length ? "MÁS DEBERES" : "AHORA";
+    h += `<div class="ahora"><em>${lab}</em>${SE.ids.map((k, j) => {
+      const fait = !!SE.faites[k], li = SE.li[j];
+      const n = fait ? "✓" : li !== null && li !== undefined ? li + 1 : SE.auto && liste.length ? "+" : j + 1;
+      return (j ? `<div class="entre">${Deberes.MANETTE}un juego</div>` : "") + ligne(k, fait ? " faite" : "", n, !fait);
+    }).join("")}</div>`;
+    h += liste.map((x, i) => ({ x, i })).filter(({ x, i }) => !x.fait && !dansSeance(i)).map(({ x, i }) => ligne(x.id, " apres", i + 1)).join("");
+    $("misiones").innerHTML = h;
+    const lignes = liste.length + (SE.auto ? SE.ids.length : 0);
+    $("misiones").classList.toggle("serre", lignes > 6);
+    document.body.classList.toggle("longue", lignes >= 4);
+    $("resume").innerHTML = ""; $("resume").hidden = true;
+    $("go").hidden = false;
+    $("go").textContent = enCours ? "¡Seguimos!" : SE.auto && liste.length ? "¡Más deberes!" : "¡A los deberes!";
     $("go").href = "seance.html?lecon=" + encodeURIComponent(ID);
     afficherJuegos();
   }
   afficher();
   $("ecouter").addEventListener("click", () => {
-    if (Deberes.toutFini(P)) return dire("¡Todo terminado, Dorian! ¡Muy bien! Ya puedes jugar.");
-    const mats = P.ids.map((k) => Deberes.nomMission(k).mat.toLowerCase());
-    const n = P.ids.length;
-    dire(n > 1
-      ? `¡Hola Dorian! Hoy: ${NOMBRES[n] || n} misiones. ${mats.join(", y después ")}. Entre las misiones, un juego. Toca el botón amarillo.`
-      : `¡Hola Dorian! Hoy: una misión, ${mats[0]}. Toca: a los deberes.`);
+    const mats = SE.ids.filter((k) => !SE.faites[k]).map((k) => Deberes.nomMission(k).mat.toLowerCase());
+    const n = J.liste.length, reste = J.liste.filter((x) => !x.fait).length;
+    const debut = !n ? "¡Hola Dorian!" : !reste ? "¡Hola Dorian! Hoy, todo está hecho. ¡Muy bien!" : `¡Hola Dorian! Hoy: ${reste === n ? `${NOMBRES[n] || n} deberes` : `quedan ${NOMBRES[reste] || reste}`}.`;
+    dire(`${debut} Ahora: ${mats.join(", y después ")}. Toca el botón amarillo.`);
   });
 
   // Synchronisation : une séance restée en attente part, et les réglages des parents arrivent (sans rien bloquer).

@@ -432,7 +432,9 @@ async function fin() {
   if (Rythme.reponses >= 4 && Rythme.hasard * 2 > Rythme.reponses) avisos.push("azar");
   const suite = REGISTRAR ? Deberes.terminer({ avisos, trabajo: Travail.ms() }) : suiteDemo();
   if (suite) return entreMissions(suite);
-  toutTermine();
+  // La séance est finie : la grande fête la première fois que toute la liste du jour est faite, sinon une fin simple.
+  if ((REGISTRAR ? Deberes.finSeance() : PARAMS.has("todo") ? "todo" : "sesion") === "todo") return toutTermine();
+  sesionTerminada();
 }
 // En démo (rien n'est enregistré) : la mission suivante du plan, sans rien noter.
 function suiteDemo() { const p = Deberes.plan(); const i = p.ids.indexOf(ID); return i >= 0 ? p.ids.find((k, j) => j > i && !p.faites[k]) || null : null; }
@@ -451,6 +453,10 @@ async function entreMissions(suivante) {
   const k = p.ids.filter((x) => p.faites[x]).length; // missions faites
   const { mat, sujet } = Deberes.nomMission(suivante);
   const derniere = p.ids.indexOf(suivante) === p.ids.length - 1;
+  // Après ce dernier devoir de la séance : la grande fête si c'est la fin de la liste du jour, sinon « sesión terminada ».
+  const J = Deberes.jourEtat();
+  const fete = derniere && J.liste.length && !J.fete && J.liste.every((x) => x.fait || p.ids.includes(x.id));
+  const apres = fete ? "¡todo terminado!" : "¡sesión terminada!";
   const v = $("voileFin");
   v.hidden = false; v.className = "voile entre-missions";
   v.innerHTML = `<div class="missions mince" id="barreFin"></div><h2>¡Misión ${k}<br>hecha!</h2><p>Ahora, un juego. Luego, la misión ${k + 1}: ${mat.toLowerCase()}.</p>
@@ -468,10 +474,10 @@ async function entreMissions(suivante) {
   for (let j = 0; j < fois; j++) await MiniPartidas.partie({ duree: "longue" });
   // Le retour : « ¡A la misión 2! », le même « ¡Seguimos! » qui se remplit, puis la mission suivante.
   MiniPartidas.fermer();
-  v.innerHTML = `<div class="missions mince" id="barreFin"></div><h2>¡A la misión ${k + 1}!</h2><p>${mat}${sujet ? ": " + sujet : ""}.<br>${derniere ? "Y después… ¡todo terminado!" : "Y después, otro juego."}</p>
+  v.innerHTML = `<div class="missions mince" id="barreFin"></div><h2>¡A la misión ${k + 1}!</h2><p>${mat}${sujet ? ": " + sujet : ""}.<br>${derniere ? "Y después… " + apres : "Y después, otro juego."}</p>
     <button class="gros seguimos" id="seguimosMision"><i></i><span>¡Seguimos!</span></button><p class="discret">&nbsp;</p>`;
   barreMissions($("barreFin"), { actuelle: suivante, jeuFait: true });
-  dire(`¡A la misión ${k + 1}! ${mat}. ` + (derniere ? "Y después, ¡todo terminado!" : ""));
+  dire(`¡A la misión ${k + 1}! ${mat}. ` + (derniere ? "Y después, " + apres : ""));
   const s = $("seguimosMision");
   s.querySelector("i").style.setProperty("--relance", RELANCE_RETOUR + "ms");
   await Promise.race([clic(s).then(() => sonTouche()), attendre(RELANCE_RETOUR)]);
@@ -487,12 +493,35 @@ function toutTermine() {
   v.hidden = false; v.className = "voile todo-terminado";
   v.innerHTML = `<div class="missions mince" id="barreFin"></div>
     <span class="medaille" aria-hidden="true">${Deberes.DRAPEAU}</span>
-    <h2>¡Todo terminado!</h2><p class="montrer">Ve a enseñárselo a Kevin o a mamá.</p>
-    ${Deberes.htmlResume(Deberes.resumeMissions())}
+    <h2>¡Todo terminado!</h2><p class="montrer">Todo lo de hoy. Ve a enseñárselo a Kevin o a mamá.</p>
+    ${pastillesJour()}
+    ${Deberes.htmlResume(Deberes.resumeJour())}
     <a class="gros clair" href="index.html">Volver al inicio</a>`;
   barreMissions($("barreFin"), { actuelle: null });
   sonBien();
   dire("¡Todo terminado! ¡Muy bien, Dorian! Ve a enseñárselo a Kevin o a mamá.");
+}
+
+// La fin d'une séance (sesiones del día, 29 nov. 2026) : une coche, où il en est dans la liste du jour, le résumé
+// de la séance pour l'adulte. Le bouton de l'accueil reste là pour la séance suivante.
+function sesionTerminada() {
+  const v = $("voileFin");
+  v.hidden = false; v.className = "voile todo-terminado sesion-terminada";
+  const p = Deberes.jourEtat();
+  const n = p.liste.length, k = p.liste.filter((x) => x.fait).length;
+  const ou = n && k < n ? `${k} de ${n} hechos hoy` : `Hoy: ${p.faits.length} ${p.faits.length > 1 ? "deberes hechos" : "deber hecho"}`;
+  v.innerHTML = `<span class="coche" aria-hidden="true">✓</span>
+    <h2>¡Sesión<br>terminada!</h2><p class="montrer">Ve a decírselo a Kevin o a mamá.</p>
+    ${pastillesJour()}<p class="discret">${ou}</p>
+    ${Deberes.htmlResume(Deberes.resumeMissions(), { sesion: true })}
+    <a class="gros clair" href="index.html">Volver al inicio</a>`;
+  sonBien();
+  dire("¡Sesión terminada! ¡Muy bien, Dorian! Ve a decírselo a Kevin o a mamá.");
+}
+// Les pastilles de la liste du jour (une par devoir prévu, verte quand il est fait) ; rien sans liste.
+function pastillesJour() {
+  const p = Deberes.jourEtat();
+  return p.liste.length ? `<div class="pastilles" aria-hidden="true">${p.liste.map((x) => `<i${x.fait ? ' class="ok"' : ""}></i>`).join("")}</div>` : "";
 }
 
 // La révision : des exercices autonomes jusqu'au temps de travail réglé par les parents (10 min par défaut).
@@ -599,7 +628,8 @@ Sync.synchroniserProgreso(); // les leçons faites sur les autres téléphones (
 if (REGISTRAR && !PARAMS.has("despues")) Deberes.entrer(ID);
 barreMissions($("missions"), { actuelle: ID });
 // Le texte de retour d'une mini-partie avant la dernière étape : « y ¡misión hecha! » ou « y ¡todo terminado! ».
-{ const p = Deberes.plan(); MiniPartidas.finTexte(p.ids.filter((k) => k !== ID && !p.faites[k]).length ? "misión hecha" : "todo terminado"); }
+{ const p = Deberes.plan(); const J = Deberes.jourEtat(); const reste = p.ids.filter((k) => k !== ID && !p.faites[k]).length;
+  MiniPartidas.finTexte(reste ? "misión hecha" : J.liste.length && !J.fete && J.liste.every((x) => x.fait || x.id === ID) ? "todo terminado" : "sesión terminada"); }
 if (DEMO) { if (!VOZ) window.dire = async () => {}; demoFaite = true; if (PARAMS.has("pause")) setTimeout(() => $("pause").click(), 300); }
 
 (async () => {

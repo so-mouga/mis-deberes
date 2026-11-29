@@ -92,6 +92,15 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
 .cesoir .quoi{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px}
 .cesoir p{color:var(--encre-2)}
 .cesoir .lien{display:inline-block;margin-top:12px}
+.cesoir .sep{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--encre-2);margin-top:10px}
+.cesoir .sep:first-child{margin-top:0}
+.liste-jour{list-style:none;display:flex;flex-direction:column;gap:4px;counter-reset:lj}
+.liste-jour li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--trait);counter-increment:lj}
+.liste-jour li::before{content:counter(lj);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--surface);font-size:12px;font-weight:700}
+.liste-jour li span{flex:1}
+.liste-jour li small{color:var(--encre-2)}
+.liste-jour .lien{margin:0;padding:4px 8px}
+.plan-jour select{width:100%}
 .cesoir select{width:100%;margin-top:12px}
 
 /* Les jours (planning et semaine) */
@@ -269,7 +278,7 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
 <script src="lecons.js?v=14"></script>
 <script src="maths.js?v=17"></script>
 <script src="sync.js?v=8"></script>
-<script src="deberes.js?v=9"></script>
+<script src="deberes.js?v=10"></script>
 <script>
   // ================= Textes (français / espagnol) : aucun texte en dur ailleurs =================
   const T = {
@@ -283,16 +292,18 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       oubliFaux: "Ce lien n'est pas celui de cet appareil.",
       sAjour: (h) => `À jour · ${h}`, sSync: "Synchronisation…", sGarde: (h) => `Enregistré · ${h}`, sEnregistre: "Enregistrement…", sPasGarde: "Pas enregistré", reessayer: "Réessayer",
       sHorsLigne: (d) => `Pas d'internet · données de ${d}`, sAvant: "avant",
-      gMis: "Les devoirs du soir", misLab: "Devoirs par jour", misAide: "Les jours difficiles, passe à 1. Ça vaut aussi chez la grand-mère : elle n'a rien à régler.",
+      gMis: "Les séances de devoirs", misLab: "Devoirs par séance", misAide: "À chaque fois qu'il appuie sur « ¡A los deberes! ». Après votre liste du jour, l'appli choisit toute seule (sans limite).",
       jeuMisLab: "Jeu entre les devoirs", jeuCourt: "Court · 2–3 min", jeuLong: "Long · 5 min",
       cesoirN: (n) => `Ce soir, Dorian fait ${n} devoir${n > 1 ? "s" : ""} :`, cesoirFini: "Ce soir, tout est fait :",
+      jFait: "Dorian a fait", jProch: "Prochaine séance", jEnsuite: "Ensuite", jAuto: (n) => `Pas de liste aujourd'hui : l'appli choisit, ${n} par séance.`, jFini: "La liste du jour est faite. Les séances suivantes : l'appli choisit.",
+      ajMat: "+ matière", ajTheme: "+ un thème précis…", retirer: "Retirer", auChoix: "l'appli choisit le thème",
       cesoirLab: "Ce soir, Dorian fait :", dejaFait: "Ce soir, Dorian a déjà fait :", changer: "Choisir une autre leçon pour ce soir", auto: "Automatique (conseillé)",
       r_forzada: "Choisie par un parent pour ce soir.", r_plan: "Prévue au planning d'aujourd'hui.", r_examen: (d) => `Examen ${d} : cette matière passe avant.`,
       r_repaso: "Jour du Repaso : il revoit ce qui lui a coûté.", r_turno: "Au programme : l'appli fait le thème qu'il sait le moins.", r_ninguno: "Rien n'est coché dans Leçons : coche ce qu'il doit travailler.",
       repasoNom: "Repaso de la semaine",
       planTitre: "Le planning", cetteSem: "Cette semaine", semProch: "Semaine prochaine", semDu: (d) => `Semaine du ${d}`, autoCourt: "auto",
-      planAide: "Touche un jour pour choisir les matières. Sans rien choisir, l'appli décide seule (« auto »).",
-      planN: (n) => `${n} séance${n > 1 ? "s" : ""} ce jour-là, avec une pause entre chaque.`, planAuto: "Rien de choisi : l'appli décide seule ce jour-là.",
+      planAide: "Touche un jour pour mettre ses devoirs : une matière (l'appli choisit le thème) ou un thème précis. Sans rien, l'appli décide seule (« auto »).",
+      planN: (n, s) => `${n} devoir${n > 1 ? "s" : ""} ce jour-là, faits par séances de ${s}.`, planAuto: "Rien de choisi : l'appli décide seule ce jour-là.",
       faits: (n, t) => `<b>Devoirs faits ${n} jour${n > 1 ? "s" : ""} sur ${t}.</b>`, aujPas: "Aujourd'hui : pas encore.", commences: (n) => `${n} commencé${n > 1 ? "s" : ""} sans finir.`,
       aVenir: "À venir", examen: "Examen", themesN: (n) => `${n} thème${n > 1 ? "s" : ""} au programme`, rienAVenir: "Aucun examen prévu. Mets la date dans Leçons.",
       en: "Anglais", fr: "Français", ma: "Maths", court_en: "Ang", court_fr: "Fr", court_ma: "Ma",
@@ -332,16 +343,18 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       oubliFaux: "Ese enlace no es el de este dispositivo.",
       sAjour: (h) => `Al día · ${h}`, sSync: "Sincronizando…", sGarde: (h) => `Guardado · ${h}`, sEnregistre: "Guardando…", sPasGarde: "No guardado", reessayer: "Reintentar",
       sHorsLigne: (d) => `Sin conexión · datos de ${d}`, sAvant: "antes",
-      gMis: "Los deberes de la tarde", misLab: "Deberes por día", misAide: "Los días difíciles, pon 1. Vale también en casa de la abuela: ella no tiene que tocar nada.",
+      gMis: "Las sesiones de deberes", misLab: "Deberes por sesión", misAide: "Cada vez que toca «¡A los deberes!». Después de vuestra lista del día, la app elige sola (sin límite).",
       jeuMisLab: "Juego entre deberes", jeuCourt: "Corto · 2–3 min", jeuLong: "Largo · 5 min",
       cesoirN: (n) => `Hoy, Dorian hace ${n} ${n > 1 ? "deberes" : "deber"}:`, cesoirFini: "Hoy, todo está hecho:",
+      jFait: "Dorian ha hecho", jProch: "Próxima sesión", jEnsuite: "Después", jAuto: (n) => `Hoy no hay lista: la app elige, ${n} por sesión.`, jFini: "La lista del día está hecha. Las sesiones siguientes: elige la app.",
+      ajMat: "+ asignatura", ajTheme: "+ un tema concreto…", retirer: "Quitar", auChoix: "la app elige el tema",
       cesoirLab: "Hoy, Dorian hace:", dejaFait: "Hoy, Dorian ya ha hecho:", changer: "Elegir otra lección para hoy", auto: "Automático (recomendado)",
       r_forzada: "Elegida por papá o mamá para hoy.", r_plan: "Prevista en la planificación de hoy.", r_examen: (d) => `Examen ${d}: esta asignatura va primero.`,
       r_repaso: "Día del repaso: repasa lo que le costó.", r_turno: "En el programa: la app hace el tema que menos sabe.", r_ninguno: "No hay nada marcado en Lecciones: marca lo que tiene que trabajar.",
       repasoNom: "Repaso de la semana",
       planTitre: "La planificación", cetteSem: "Esta semana", semProch: "La semana que viene", semDu: (d) => `Semana del ${d}`, autoCourt: "auto",
-      planAide: "Toca un día para elegir las asignaturas. Si no eliges nada, la app decide sola («auto»).",
-      planN: (n) => `${n} ${n > 1 ? "sesiones" : "sesión"} ese día, con un descanso entre cada una.`, planAuto: "Nada elegido: ese día la app decide sola.",
+      planAide: "Toca un día para poner sus deberes: una asignatura (la app elige el tema) o un tema concreto. Si no pones nada, la app decide sola («auto»).",
+      planN: (n, s) => `${n} ${n > 1 ? "deberes" : "deber"} ese día, por sesiones de ${s}.`, planAuto: "Nada elegido: ese día la app decide sola.",
       faits: (n, t) => `<b>Deberes hechos ${n} ${n > 1 ? "días" : "día"} de ${t}.</b>`, aujPas: "Hoy: todavía no.", commences: (n) => `${n} ${n > 1 ? "empezados" : "empezado"} sin terminar.`,
       aVenir: "Próximamente", examen: "Examen", themesN: (n) => `${n} ${n > 1 ? "temas" : "tema"} en el programa`, rienAVenir: "Ningún examen previsto. Pon la fecha en Lecciones.",
       en: "Inglés", fr: "Francés", ma: "Mates", court_en: "Ing", court_fr: "Fr", court_ma: "Mat",
@@ -479,12 +492,16 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     });
     changer({ temas });
   }
-  function changerPlan(d, m) {
+  // La liste d'un jour (sesiones del día, 29 nov. 2026) : des matières (« fr ») et des thèmes précis (« fr-colores »),
+  // dans l'ordre où Dorian les fera ; une matière peut revenir. ajout : un élément à ajouter ; retrait : son rang.
+  function changerPlan(d, { ajout = null, retrait = null } = {}) {
     const temas = copieTemas();
     const plan = {};
     Object.entries(temas.__plan || {}).forEach(([j, ms]) => { if (j >= hoy()) plan[j] = ms; }); // on oublie les jours passés
-    const ms = plan[d] || [];
-    plan[d] = ms.includes(m) ? ms.filter((x) => x !== m) : MAT.filter((x) => ms.includes(x) || x === m);
+    const ms = [...(plan[d] || [])];
+    if (ajout) ms.push(ajout);
+    if (retrait !== null) ms.splice(retrait, 1);
+    plan[d] = ms;
     if (!plan[d].length) delete plan[d];
     temas.__plan = plan;
     changer({ temas });
@@ -511,11 +528,11 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     return [0, 1, 2, 3, 4, 5, 6].map((i) => {
       const d = plus(lundi, i), ss = S.filter((s) => s.fecha === d);
       const st = ss.some((s) => s.terminada) ? "fait" : ss.length ? "commence" : d > hoy() ? "futur" : "rien";
-      const pv = (plan[d] || []).map((m) => t("court_" + m));
+      const pv = (plan[d] || []).map((m) => t("court_" + matiere(m)));
       let mq;
       if (st === "fait") mq = `<span class="mq">✓</span>`;
       else if (st === "commence") mq = `<span class="mq">½</span>`;
-      else if (mode === "plan" && d >= hoy()) mq = pv.length ? `<span class="pv${pv.length > 1 ? " n2" : ""}">${pv.length > 2 ? pv.map((x) => x[0]).join(" ") : pv.join("+")}</span>` : `<span class="pv auto">${t("autoCourt")}</span>`;
+      else if (mode === "plan" && d >= hoy()) mq = pv.length ? `<span class="pv${pv.length > 1 ? " n2" : ""}">${pv.length > 2 ? pv.length : pv.join("+")}</span>` : `<span class="pv auto">${t("autoCourt")}</span>`;
       else if (d > hoy()) mq = `<span class="mq"></span>`;
       else mq = `<span class="mq">–</span>`;
       const etiquette = `${date(d)}`;
@@ -543,15 +560,20 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     const c = Deberes.choisir({ ajustes: A, hechas: h, repaso: pendientes ? {} : null, hoy: hoy(), pts: (P && P.puntos) || null });
     const raison = c.raison === "examen" ? t("r_examen", quand(c.examen)) : t("r_" + c.raison);
     const f = A.forzada && A.forzada.fecha === hoy() ? A.forzada.lecon : "";
-    // Las misiones (29 nov. 2026) : les devoirs du soir dans l'ordre, ceux déjà faits cochés ; même calcul que sur le téléphone.
+    // Las sesiones del día (29 nov. 2026) : la liste du jour, découpée en séances ; même calcul que sur le téléphone.
     const { porDia } = Deberes.reglageMissions(A);
-    const base = [...new Set(faitesAuj.slice().sort((x, y) => String(x.inicio).localeCompare(String(y.inicio))).map((s) => s.leccion))];
-    const ids = Deberes.planifier({ base, porDia: Math.max(porDia, base.length), ajustes: A, hechas: h, hoy: hoy(), pts: (P && P.puntos) || null, repaso: pendientes ? {} : null });
+    const faites = [...new Set(faitesAuj.slice().sort((x, y) => String(x.inicio).localeCompare(String(y.inicio))).map((s) => s.leccion))];
+    const liste = Deberes.listeDuJour({ ajustes: A, hechas: h, hoy: hoy(), pts: (P && P.puntos) || null, prefer: faites });
+    const reste = [];
+    liste.forEach((x) => { const i = faites.indexOf(x.id); if (i >= 0) { x.fait = true; faites.splice(i, 1); } else reste.push(x); });
     const nomM = (k) => (k === REPASO ? t("repasoNom") : titreComplet(k));
-    const fini = ids.every((k) => base.includes(k));
-    const cesoir = `<span class="lab">${fini ? t("cesoirFini") : t("cesoirN", ids.length)}</span>`
-      + ids.map((k, i) => `<span class="quoi">${base.includes(k) ? "✓" : i + 1 + "."} ${echap(nomM(k))}</span>`).join("")
-      + (ids[base.length] === c.id ? `<p>${raison}</p>` : "");
+    const li = (x, n) => `<span class="quoi">${x.fait ? "✓" : n + "."} ${echap(nomM(x.id))}</span>`;
+    const num = (x) => liste.indexOf(x) + 1;
+    const cesoir = !liste.length
+      ? `<span class="lab">${t("jAuto", porDia)}</span><span class="quoi">${echap(nomM(c.id))}</span><p>${raison}</p>`
+      : (liste.some((x) => x.fait) ? `<span class="sep">${t("jFait")}</span>${liste.filter((x) => x.fait).map((x) => li(x)).join("")}` : "")
+        + (reste.length ? `<span class="sep">${t("jProch")}</span>${reste.slice(0, porDia).map((x) => li(x, num(x))).join("")}` : `<p>${t("jFini")}</p>`)
+        + (reste.length > porDia ? `<span class="sep">${t("jEnsuite")}</span>${reste.slice(porDia).map((x) => li(x, num(x))).join("")}` : "");
     const choix = forcerOuvert || f
       ? `<select id="forcer" aria-label="${t("changer")}"><option value="">${t("auto")}</option>${MAT.map((m) => `<optgroup label="${t(m)}">${leconsDe(m).map((k) => `<option value="${k}"${k === f ? " selected" : ""}>${echap(nomLecon(k))}</option>`).join("")}</optgroup>`).join("")}</select>`
       : `<button class="lien" data-forcer>${t("changer")}</button>`;
@@ -559,7 +581,11 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     const jp = jourPlan && jourPlan >= hoy() ? jourPlan : null;
     const ms = jp ? ((A.temas || {}).__plan || {})[jp] || [] : [];
     const panneau = jp
-      ? `<div class="plan-jour"><b>${date(jp)}</b><div class="puces">${MAT.map((m) => `<button class="puce" data-pm="${m}" aria-pressed="${ms.includes(m)}">${t(m)}</button>`).join("")}</div><p>${ms.length ? t("planN", ms.length) : t("planAuto")}</p></div>`
+      ? `<div class="plan-jour"><b>${date(jp)}</b>
+          ${ms.length ? `<ol class="liste-jour">${ms.map((m, i) => `<li><span>${LECONS[m] ? echap(titreComplet(m)) : `<b>${t(m)}</b> <small>· ${t("auChoix")}</small>`}</span><button class="lien" data-pr="${i}" aria-label="${t("retirer")}">✕</button></li>`).join("")}</ol>` : ""}
+          <div class="puces">${MAT.map((m) => `<button class="puce" data-pm="${m}">+ ${t(m)}</button>`).join("")}</div>
+          <select id="planTheme" aria-label="${t("ajTheme")}"><option value="">${t("ajTheme")}</option>${MAT.map((m) => `<optgroup label="${t(m)}">${leconsDe(m).map((k) => `<option value="${k}">${echap(nomLecon(k))}</option>`).join("")}</optgroup>`).join("")}</select>
+          <p>${ms.length ? t("planN", ms.length, Deberes.reglageMissions(A).porDia) : t("planAuto")}</p></div>`
       : `<p class="petit">${t("planAide")}</p>`;
     const venir = MAT.map((m) => ({ m, d: examenMatiere(m) })).filter((x) => x.d).sort((a, b) => a.d.localeCompare(b.d));
     const ph = resume(l0);
@@ -736,7 +762,8 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     if (el("[data-reessayer]")) { envoyer(); return; }
     if (el("[data-forcer]")) { forcerOuvert = true; afficher(); $("forcer")?.focus(); return; }
     if ((x = el("[data-pj]"))) { jourPlan = jourPlan === x.dataset.pj ? null : x.dataset.pj; afficher(); return; }
-    if ((x = el("[data-pm]"))) { if (jourPlan) changerPlan(jourPlan, x.dataset.pm); return; }
+    if ((x = el("[data-pm]"))) { if (jourPlan) changerPlan(jourPlan, { ajout: x.dataset.pm }); return; }
+    if ((x = el("[data-pr]"))) { if (jourPlan) changerPlan(jourPlan, { retrait: +x.dataset.pr }); return; }
     if ((x = el("[data-tout]"))) { const ls = leconsDe(x.dataset.tout); cocher(ls, !ls.every((k) => auProgramme(k))); return; }
     if ((x = el("[data-s]")) && !x.disabled) { decalage += +x.dataset.s; jourVu = null; afficher(); return; }
     if ((x = el("[data-j]"))) {
@@ -759,6 +786,7 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     if (c.dataset.ex) return changerExamen(c.dataset.ex, c.value && c.value >= hoy() ? c.value : "");
     if (c.id === "forcer") { forcerOuvert = !!c.value; return changer({ forzada: c.value ? { lecon: c.value, fecha: hoy() } : null }); }
     if (c.id === "repasoDia") return changer({ repasoDia: +c.value });
+    if (c.id === "planTheme") { if (jourPlan && c.value) changerPlan(jourPlan, { ajout: c.value }); return; }
     if (c.id === "blocJeux") return changerJeux({ bloque: +c.value === 2 ? 2 : 3 });
     if (c.dataset.jeu) {
       const liste = [...document.querySelectorAll("[data-jeu]:checked")].map((e) => e.dataset.jeu);

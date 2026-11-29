@@ -373,53 +373,141 @@ const Deberes = (() => {
     }
     return ids;
   }
+  // ---- Las sesiones del día (décidé avec Kevin le 29 nov. 2026, maquette/sesiones.html) ----
+  // La liste du jour : ce que les parents ont mis dans le planning (temas.__plan[jour]), précédé de la leçon
+  // « choisie pour ce soir » (forzada). Chaque élément est une matière (« fr » : l'appli choisit le thème) ou une
+  // leçon précise (« fr-colores »). Une même matière peut revenir (Français ×2 = deux thèmes différents).
+  // Dorian la fait par séances de N devoirs (réglage « porDia », 2 par défaut), quand un adulte le lui dit ;
+  // le bouton reste toujours là : la liste finie, l'appli choisit seule les séances suivantes, sans limite.
+  // Gardé sur le téléphone (localStorage « dorian.misiones ») :
+  //   { v: 2, fecha, liste: [{ it, id, fait }], seance: { ids, li, faites } | null, faits: [{ id, li, trabajo, avisos, fin }], fete }
+  const itemsDuJour = (ajustes, hoy) => {
+    const a = ajustes || {};
+    const its = [];
+    if (a.forzada && a.forzada.fecha === hoy && LECONS[a.forzada.lecon]) its.push(a.forzada.lecon);
+    return its.concat((((a.temas || {}).__plan || {})[hoy] || []).filter((x) => typeof x === "string" && x));
+  };
+  // La liste du jour, résolue en leçons. garder : la liste précédente (les éléments faits ou en cours gardent leur
+  // leçon) ; prefer : des leçons à prendre d'abord pour une matière (celles déjà faites aujourd'hui, côté parents).
+  function listeDuJour({ ajustes, hechas: hh = {}, hoy = jour(), pts = null, garder = [], tenir = [], prefer = [] }) {
+    const temas = (ajustes || {}).temas || {};
+    const E = (k) => etatLecon(temas[k], hoy);
+    const used = [], liste = [];
+    const libres = [...prefer];
+    itemsDuJour(ajustes, hoy).forEach((it, i) => {
+      const g = garder[i];
+      let id = null;
+      if (g && g.it === it && LECONS[g.id] && !used.includes(g.id) && (g.fait || tenir.includes(g.id))) id = g.id;
+      else if (LECONS[it]) id = used.includes(it) ? null : it;
+      else {
+        const toutes = Object.keys(LECONS).filter((k) => k !== REPASO && matiereDe(k) === it && !used.includes(k));
+        const pref = libres.find((k) => toutes.includes(k));
+        if (pref) { id = pref; libres.splice(libres.indexOf(pref), 1); }
+        else {
+          const prog = toutes.filter((k) => E(k).programme);
+          const melange = prog.find((k) => estMelange(k) && E(k).jours !== null && E(k).jours <= 1 && hh[k] !== hoy);
+          const parmi = (ls) => ls.filter((k) => !estMelange(k));
+          id = melange || meilleur(parmi(prog), hh, hoy, pts) || meilleur(parmi(toutes), hh, hoy, pts) || parmi(prog)[0] || parmi(toutes)[0] || null;
+        }
+      }
+      if (id) { used.push(id); liste.push({ it, id, fait: !!(g && g.id === id && g.fait) }); }
+    });
+    return liste;
+  }
+  // Les séances suivantes, en automatique (liste finie ou pas de liste) : la règle de toujours (examen proche,
+  // jour du Repaso, thèmes de la semaine) ; quand tout a déjà été fait aujourd'hui, le thème le moins refait.
+  function autoChoix(n, { ajustes, h, hoy, pts, repaso, compte = {} }) {
+    const a = { ...(ajustes || {}), forzada: null, temas: { ...((ajustes || {}).temas || {}), __plan: {} } };
+    const temas = a.temas;
+    const hh = { ...h }, ids = [];
+    while (ids.length < n) {
+      let id = candidatSuivant({ exclus: ids, ajustes: a, h: hh, hoy, pts, repaso });
+      if (!id) {
+        const prog = Object.keys(LECONS).filter((k) => k !== REPASO && !estMelange(k) && etatLecon(temas[k], hoy).programme && !ids.includes(k));
+        const tous = prog.length ? prog : Object.keys(LECONS).filter((k) => k !== REPASO && !estMelange(k) && !ids.includes(k));
+        id = tous.sort((x, y) => (compte[x] || 0) - (compte[y] || 0) || (compte["@" + x] || "").localeCompare(compte["@" + y] || ""))[0];
+      }
+      if (!id || ids.includes(id)) break;
+      ids.push(id); hh[id] = hoy;
+    }
+    return ids;
+  }
   const faitesAujourdhui = (hoy) => Object.keys(hechas()).filter((k) => hechas()[k] === hoy && (LECONS[k] || k === REPASO));
-  // Le plan de ce soir (recalculé tant qu'aucune mission n'a commencé : les réglages peuvent encore arriver).
-  function plan(hoy = jour()) {
+  const enCours = (s) => !!(s && s.ids.length && s.ids.some((k) => !s.faites[k]));
+  // L'état du jour, à jour des réglages et de ce qui a été fait (ici ou sur un autre téléphone).
+  function jourEtat(hoy = jour()) {
     const ajustes = Sync.ajustes();
-    const { porDia } = reglageMissions(ajustes);
     let p = lire(CLE_MISIONES, null);
-    if (!p || p.fecha !== hoy || !Array.isArray(p.ids)) p = { fecha: hoy, ids: [], faites: {}, fige: false };
-    p.faites = p.faites || {};
-    // Les leçons faites aujourd'hui ailleurs (autre téléphone, accès libre) comptent comme faites.
-    faitesAujourdhui(hoy).forEach((k) => { if (!p.faites[k]) p.faites[k] = { trabajo: 0, avisos: [], ailleurs: true }; });
-    if (!p.fige || p.n !== porDia || p.ids.some((k) => !LECONS[k])) {
-      const base = [...p.ids.filter((k) => p.faites[k]), ...Object.keys(p.faites).filter((k) => !p.ids.includes(k))].filter((k) => LECONS[k]);
-      const cours = p.fige && p.ids.find((k) => !p.faites[k] && LECONS[k]);
-      if (cours) base.push(cours);
-      const n = Math.max(porDia, base.length);
-      p.ids = base.length >= n ? base : planifier({ base, porDia: n, ajustes, hechas: hechas(), hoy, pts: puntos(), repaso: LECONS[REPASO] || null });
-      if (!p.ids.length) p.ids = [leconDuJour().id];
-      p.n = porDia;
-    }
+    if (!p || p.v !== 2 || p.fecha !== hoy) p = { v: 2, fecha: hoy, liste: [], seance: null, faits: [], fete: false };
+    const tenir = enCours(p.seance) ? p.seance.ids : [];
+    p.liste = listeDuJour({ ajustes, hechas: hechas(), hoy, pts: puntos(), garder: p.liste, tenir });
+    // Une leçon précise de la liste déjà faite aujourd'hui ailleurs (autre téléphone) compte comme faite.
+    const h = hechas();
+    p.liste.forEach((x) => { if (!x.fait && LECONS[x.it] && h[x.id] === hoy && !tenir.includes(x.id)) x.fait = true; });
     ecrire(CLE_MISIONES, p);
     return p;
   }
-  // Une mission commence (séance enregistrée) : le plan se fige. Une leçon hors plan (choisie par un parent, ?lecon=)
-  // prend la place de la prochaine mission tant que rien n'a commencé.
+  // La prochaine séance : celle en cours (sortie au milieu), sinon les N suivants de la liste, sinon l'automatique.
+  function seanceSuivante(p = jourEtat()) {
+    if (enCours(p.seance)) return { ...p.seance, auto: p.seance.li.every((x) => x === null) };
+    const { porDia: n } = reglageMissions();
+    const reste = p.liste.map((x, i) => ({ ...x, i })).filter((x) => !x.fait).slice(0, n);
+    if (reste.length) return { ids: reste.map((x) => x.id), li: reste.map((x) => x.i), faites: {}, auto: false };
+    const compte = {};
+    p.faits.forEach((f) => { compte[f.id] = (compte[f.id] || 0) + 1; compte["@" + f.id] = f.fin || ""; });
+    const h = hechas();
+    const ids = autoChoix(n, { ajustes: Sync.ajustes(), h, hoy: p.fecha, pts: puntos(), repaso: LECONS[REPASO] || null, compte });
+    return { ids: ids.length ? ids : [leconDuJour().id], li: ids.map(() => null), faites: {}, auto: true };
+  }
+  // Ce que la séance affiche (barre en haut, écrans entre deux devoirs) : la séance commencée, sinon la prochaine.
+  function plan() {
+    const p = jourEtat();
+    const s = p.seance && p.seance.ids.length ? p.seance : seanceSuivante(p);
+    return { ...p, ids: s.ids, faites: s.faites || {}, li: s.li || [] };
+  }
+  // Un devoir commence : s'il n'y a pas de séance en cours, la prochaine séance démarre (avec ce devoir en tête
+  // s'il n'en faisait pas partie : une leçon ouverte depuis un lien).
   function entrer(id) {
-    let p = plan();
-    if (!p.ids.includes(id) && !p.fige) {
-      const base = [...p.ids.filter((k) => p.faites[k]), id];
-      const { porDia } = reglageMissions();
-      p.ids = planifier({ base, porDia: Math.max(porDia, base.length), ajustes: Sync.ajustes(), hechas: hechas(), pts: puntos(), repaso: LECONS[REPASO] || null });
+    const p = jourEtat();
+    if (enCours(p.seance)) {
+      if (!p.seance.ids.includes(id)) { const i = p.seance.ids.findIndex((k) => !p.seance.faites[k]); p.seance.ids.splice(i, 1, id); p.seance.li.splice(i, 1, null); }
+    } else {
+      const s = seanceSuivante(p);
+      const { porDia: n } = reglageMissions();
+      if (!s.ids.includes(id)) {
+        const i = p.liste.findIndex((x) => !x.fait && x.id === id);
+        s.ids = [id, ...s.ids].slice(0, Math.max(n, 1));
+        s.li = [i >= 0 ? i : null, ...s.li].slice(0, s.ids.length);
+      }
+      p.seance = { ids: s.ids, li: s.li, faites: {} };
     }
-    p.fige = true;
     ecrire(CLE_MISIONES, p);
-    return p;
+    return plan();
   }
-  // La mission est finie : on garde son temps de travail et ses drapeaux ; renvoie la suivante (ou null).
+  // Un devoir est fini : on garde son temps de travail et ses drapeaux ; renvoie le suivant de la séance (ou null).
   function missionFaite(id, { trabajo = 0, avisos = [] } = {}) {
-    const p = lire(CLE_MISIONES, null) || plan();
-    if (p.fecha !== jour()) return null;
-    p.faites = p.faites || {};
-    p.faites[id] = { trabajo, avisos, fin: new Date().toISOString() };
-    if (!p.ids.includes(id)) p.ids.push(id);
+    const p = jourEtat();
+    if (!p.seance) p.seance = { ids: [id], li: [null], faites: {} };
+    if (!p.seance.ids.includes(id)) { p.seance.ids.push(id); p.seance.li.push(null); }
+    const i = p.seance.ids.indexOf(id), li = p.seance.li[i];
+    const d = { trabajo, avisos, fin: new Date().toISOString() };
+    p.seance.faites[id] = d;
+    p.faits.push({ id, li, ...d });
+    if (li !== null && p.liste[li]) p.liste[li].fait = true;
     ecrire(CLE_MISIONES, p);
-    return p.ids.find((k) => !p.faites[k] && LECONS[k]) || null;
+    return p.seance.ids.find((k) => !p.seance.faites[k] && LECONS[k]) || null;
+  }
+  // La séance est finie : « todo » la première fois que toute la liste du jour est faite, sinon « sesion ».
+  function finSeance() {
+    const p = jourEtat();
+    const listeFinie = p.liste.length > 0 && p.liste.every((x) => x.fait);
+    const parListe = p.seance && p.seance.li.some((x) => x !== null);
+    if (listeFinie && parListe && !p.fete) { p.fete = true; ecrire(CLE_MISIONES, p); return "todo"; }
+    return "sesion";
   }
   const prochaine = (p = plan()) => p.ids.find((k) => !p.faites[k]) || null;
   const toutFini = (p = plan()) => !!p.ids.length && p.ids.every((k) => p.faites[k]);
+  const listeFinie = (p = jourEtat()) => p.liste.length > 0 && p.liste.every((x) => x.fait);
   // Le nom d'une mission pour Dorian : « Inglés » et son sujet court (« La casa »).
   const NOM_MAT = { en: "Inglés", fr: "Francés", ma: "Mates" };
   function nomMission(id) {
@@ -437,6 +525,12 @@ const Deberes = (() => {
     const azar = faites.filter((k) => (p.faites[k].avisos || []).includes("azar") && !(p.faites[k].avisos || []).includes("rapida")).map(mat);
     return { n: faites.length, minutos: ms ? Math.max(1, Math.round(ms / 60000)) : 0, rapides: [...new Set(rapides)], azar: [...new Set(azar)] };
   }
+  // Le résumé de toute la liste du jour (pour « ¡Todo terminado! »).
+  function resumeJour(p = jourEtat()) {
+    const fs = p.faits.filter((f) => f.li !== null), faites = {};
+    fs.forEach((f) => { faites[f.id] = f; });
+    return resumeMissions({ ids: fs.map((f) => f.id), faites });
+  }
   // La barre des missions : ✓ pour les faites, l'actuelle entourée, une manette entre deux, le drapeau d'arrivée au bout.
   const MANETTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 4 4.5l-.6 3.6a2.3 2.3 0 0 1-4 1.1L14.6 15H9.4l-1.8 2.2a2.3 2.3 0 0 1-4-1.1L3 12.5A4 4 0 0 1 7 8z"/><path d="M7.5 11v3M6 12.5h3"/></svg>`;
   const DRAPEAU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>`;
@@ -452,17 +546,18 @@ const Deberes = (() => {
   }
 
   // Le résumé adulte, en HTML (fin de séance et accueil) : jamais une note.
-  function htmlResume(r) {
+  function htmlResume(r, { sesion = false } = {}) {
     const vite = [
       r.rapides.length ? `Muy rápido en ${r.rapides.join(" y ")}` : "",
       r.azar.length ? `Respuestas al azar en ${r.azar.join(" y ")}` : "",
     ].filter(Boolean);
     return `<div class="adulte"><span class="ad-t">Para el adulto</span>
-      <span class="ad-l">Deberes hechos <b>${r.n}</b></span>
-      ${r.minutos ? `<span class="ad-l">Tiempo de trabajo <b>${r.minutos} min</b></span>` : ""}
+      <span class="ad-l">${sesion ? "Esta sesión" : "Deberes hechos"} <b>${r.n}${sesion ? (r.n > 1 ? " deberes" : " deber") + (r.minutos ? ` · ${r.minutos} min` : "") : ""}</b></span>
+      ${r.minutos && !sesion ? `<span class="ad-l">Tiempo de trabajo <b>${r.minutos} min</b></span>` : ""}
       ${vite.length ? `<span class="ad-vite"><span class="ad-pt"></span>${vite.join(". ")}: mirad juntos el cuaderno.</span>` : `<span class="ad-calme">✓ Hecho con calma</span>`}</div>`;
   }
 
-  return { htmlResume, reglageMissions, planifier, plan, entrer, missionFaite, prochaine, toutFini, nomMission, resumeMissions, htmlMissions, DRAPEAU, MANETTE,
+  return { htmlResume, reglageMissions, planifier, plan, entrer, missionFaite, prochaine, toutFini,
+    jourEtat, listeDuJour, itemsDuJour, seanceSuivante, finSeance, listeFinie, resumeJour, nomMission, resumeMissions, htmlMissions, DRAPEAU, MANETTE,
     etatLecon, matiereDe, estMelange, etapesRevision, reconstruireRepaso, ICONE, nomEtape, semaine, deuxiemeSeance, matiere, jour, ecart, quand, choisir, leconDuJour, leconRepaso, puntos, rejouables, hechas, commencer, erreur, pause, terminer, recuperer, reprendre, etape, REPASO };
 })();
