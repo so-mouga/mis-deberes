@@ -12,6 +12,7 @@ $("finBandeau").textContent = L.titre;
 const FAIRE = { descubre, toca, elige, vrai, letras, papa, cuaderno, palitos, problema, serie, signo, verifica, columnas };
 // Les étapes de la révision de maths (maths.js) : leurs icônes du chemin (28 nov. 2026).
 Object.assign(Deberes.ICONE, { serie: "calcul", signo: "question", verifica: "ok", columnas: "calcul" });
+ICONES.drapeau = ICONES.drapeau || Deberes.DRAPEAU; // le bout du chemin : l'arrivée de la mission (29 nov. 2026, avant : le sobre)
 const ETAPES = [...L.etapes, { type: "fin" }];
 $("chemin").innerHTML = ETAPES.map((e) => `<span class="case" role="img" aria-label="${Deberes.nomEtape(e)}" title="${Deberes.nomEtape(e)}">${ICONES[Deberes.ICONE[e.type]]}</span>`).join("");
 const cases = [...$("chemin").children];
@@ -418,60 +419,80 @@ async function cuaderno(e) {
   sonBien();
 }
 
-// ---------- Fin : le sobre, puis (si la séance a été trop rapide) de la révision, puis la pause ----------
+// ---------- Fin d'une mission (29 nov. 2026 : plus de sobre ni de question, BRIEF-misiones.md) ----------
+// S'il reste une mission : « ¡Misión 1 hecha! », un jeu automatique, puis la mission suivante.
+// Après la dernière : « ¡Todo terminado! », l'écran qu'il vient montrer, avec un petit résumé pour l'adulte.
 async function fin() {
   const base = Travail.ms(); // le temps passé sur les étapes de la leçon
-  const v = $("voileFin");
-  v.hidden = false;
-  const a = tirerAnimal();
-  if (!a) {
-    v.innerHTML = `<h2>¡Álbum completo!</h2><p>Tienes los ${ANIMAUX.length} animales. ¡Eres un campeón!</p>`;
-    await dire("¡Muy bien, Dorian! ¡Tu álbum de animales está completo!");
-    await attendre(1500);
-  } else {
-    // 1. Le paquet fermé : la récompense de la séance, toujours donnée.
-    v.innerHTML = `<h2>¡Muy bien, Dorian!</h2><p>Has terminado los deberes. Toca tu sobre para abrirlo.</p>
-      <button class="sobre${a.oro ? " oro" : ""}" id="sobre" aria-label="Abrir el sobre"><span class="rabat"></span><span class="etoile">${ICONES.etoile}</span></button>`;
-    dire("¡Muy bien, Dorian! Has terminado. Toca tu sobre para abrirlo.");
-    await clic($("sobre"));
-    speechSynthesis.cancel();
-    $("sobre").classList.add("ouvre"); sonPegar();
-    await attendre(700);
-    // 2. L'animal
-    const carte = cromoAnimal(a); carte.classList.add("revele");
-    v.innerHTML = "";
-    const titre = document.createElement("h2"); titre.textContent = a.oro ? "¡Cromo dorado!" : "¡Cromo nuevo!";
-    const noms = document.createElement("p"); noms.className = "langues"; noms.textContent = `${a.en} · ${a.fr}`;
-    const dato = document.createElement("p"); dato.className = "dato"; dato.textContent = a.dato;
-    const ok = bouton("¡A mi álbum!");
-    v.append(titre, carte, noms, dato, ok);
-    sonBien();
-    await direSuite([[a.oro ? "¡Un cromo dorado!" : "¡Un cromo nuevo!", "es-ES"], [a.es + ".", "es-ES"], [a.dato, "es-ES"]]);
-    carte.addEventListener("click", () => dire(a.dato));
-    await clic(ok);
-    garder(a.n); sonTouche();
-  }
-  // 3. La pause se mérite au temps de travail : sinon, un peu de révision d'abord.
-  //    Pas en mode mini-parties : là, chaque bloc fini a déjà donné sa partie, et la séance s'arrête toute seule.
+  // En mode « grande pause » (filet de sécurité des parents), le temps de travail minimum garde sa révision.
   if (!MiniPartidas.actif) await revision();
-  // 4. La séance part vers le suivi (avec ses drapeaux), le ticket de jeu est gagné, puis la pause.
+  // La séance part vers le suivi (avec ses drapeaux), puis la suite de la soirée.
   const avisos = [];
   if (base < 3 * 60 * 1000 && L.etapes.length >= 4) avisos.push("rapida");
   if (Rythme.reponses >= 4 && Rythme.hasard * 2 > Rythme.reponses) avisos.push("azar");
-  Deberes.terminer({ avisos });
-  if (MiniPartidas.actif) return deberesTerminados();
-  descanso();
+  const suite = REGISTRAR ? Deberes.terminer({ avisos, trabajo: Travail.ms() }) : suiteDemo();
+  if (suite) return entreMissions(suite);
+  toutTermine();
+}
+// En démo (rien n'est enregistré) : la mission suivante du plan, sans rien noter.
+function suiteDemo() { const p = Deberes.plan(); const i = p.ids.indexOf(ID); return i >= 0 ? p.ids.find((k, j) => j > i && !p.faites[k]) || null : null; }
+
+// La barre des missions, en haut de la séance et sur les écrans entre deux missions.
+function barreMissions(el, opts) {
+  const p = Deberes.plan();
+  el.hidden = p.ids.length < 2;
+  if (el.id === "missions") document.body.classList.toggle("avec-missions", !el.hidden);
+  el.innerHTML = Deberes.htmlMissions(p, opts);
 }
 
-// Mode mini-parties : la fin automatique. La 2e séance est seulement proposée, comme après la grande pause.
-function deberesTerminados() {
+// Entre deux missions : jamais « terminado ». Le jeu part tout seul, puis la mission suivante démarre directement.
+async function entreMissions(suivante) {
+  const p = Deberes.plan();
+  const k = p.ids.filter((x) => p.faites[x]).length; // missions faites
+  const { mat, sujet } = Deberes.nomMission(suivante);
+  const derniere = p.ids.indexOf(suivante) === p.ids.length - 1;
   const v = $("voileFin");
-  v.hidden = false;
-  const propo = Deberes.deuxiemeSeance(ID);
-  if (propo) return proposer(propo, "¡Deberes terminados!");
-  v.innerHTML = `<h2>¡Deberes terminados!</h2><p>¡Muy bien, Dorian! Hasta mañana.</p>
-    <a class="gros" href="index.html">Volver</a><a class="gros clair" href="album-animales.html">Ver mis animales</a>`;
-  dire("¡Deberes terminados! Muy bien, Dorian. ¡Hasta mañana!");
+  v.hidden = false; v.className = "voile entre-missions";
+  v.innerHTML = `<div class="missions mince" id="barreFin"></div><h2>¡Misión ${k}<br>hecha!</h2><p>Ahora, un juego. Luego, la misión ${k + 1}: ${mat.toLowerCase()}.</p>
+    <button class="gros vert relance" id="aJugar"><i></i><span>¡A jugar!</span></button><p class="discret">El juego empieza solo.</p>`;
+  barreMissions($("barreFin"), { actuelle: null });
+  sonBien();
+  const voix = dire(`¡Misión ${k === 1 ? "uno" : k === 2 ? "dos" : k} hecha! ¡Muy bien, Dorian! Ahora, un juego. Luego, la misión ${k + 1}.`);
+  const b = $("aJugar");
+  b.querySelector("i").style.setProperty("--relance", RELANCE_JEU + "ms");
+  await Promise.race([clic(b).then(() => sonTouche()), Promise.all([voix, attendre(RELANCE_JEU)])]);
+  speechSynthesis.cancel();
+  // Le jeu : 1 partie de 2–3 min (« corto »), ou 2 à la suite (« largo »), réglé par les parents.
+  const { juego } = Deberes.reglageMissions();
+  const fois = PARAMS.has("largo") || juego === "largo" ? 2 : 1;
+  for (let j = 0; j < fois; j++) await MiniPartidas.partie({ duree: "longue" });
+  // Le retour : « ¡A la misión 2! », le même « ¡Seguimos! » qui se remplit, puis la mission suivante.
+  MiniPartidas.fermer();
+  v.innerHTML = `<div class="missions mince" id="barreFin"></div><h2>¡A la misión ${k + 1}!</h2><p>${mat}${sujet ? ": " + sujet : ""}.<br>${derniere ? "Y después… ¡todo terminado!" : "Y después, otro juego."}</p>
+    <button class="gros seguimos" id="seguimosMision"><i></i><span>¡Seguimos!</span></button><p class="discret">&nbsp;</p>`;
+  barreMissions($("barreFin"), { actuelle: suivante, jeuFait: true });
+  dire(`¡A la misión ${k + 1}! ${mat}. ` + (derniere ? "Y después, ¡todo terminado!" : ""));
+  const s = $("seguimosMision");
+  s.querySelector("i").style.setProperty("--relance", RELANCE_RETOUR + "ms");
+  await Promise.race([clic(s).then(() => sonTouche()), attendre(RELANCE_RETOUR)]);
+  speechSynthesis.cancel();
+  location.replace(`seance.html?lecon=${encodeURIComponent(suivante)}` + (DEMO ? "&" + [...PARAMS].filter(([c]) => c !== "lecon" && c !== "etape").map(([c, x]) => x ? `${c}=${encodeURIComponent(x)}` : c).join("&") : ""));
+}
+const RELANCE_JEU = PARAMS_T().get("relance") ? +PARAMS_T().get("relance") * 1000 : 5000;
+const RELANCE_RETOUR = PARAMS_T().get("relance") ? +PARAMS_T().get("relance") * 1000 : 8000;
+
+// La seule vraie fin : « ¡Todo terminado! Ve a enseñárselo a Kevin o a mamá », avec le résumé pour l'adulte.
+function toutTermine() {
+  const v = $("voileFin");
+  v.hidden = false; v.className = "voile todo-terminado";
+  v.innerHTML = `<div class="missions mince" id="barreFin"></div>
+    <span class="medaille" aria-hidden="true">${Deberes.DRAPEAU}</span>
+    <h2>¡Todo terminado!</h2><p class="montrer">Ve a enseñárselo a Kevin o a mamá.</p>
+    ${Deberes.htmlResume(Deberes.resumeMissions())}
+    <a class="gros clair" href="index.html">Volver al inicio</a>`;
+  barreMissions($("barreFin"), { actuelle: null });
+  sonBien();
+  dire("¡Todo terminado! ¡Muy bien, Dorian! Ve a enseñárselo a Kevin o a mamá.");
 }
 
 // La révision : des exercices autonomes jusqu'au temps de travail réglé par les parents (10 min par défaut).
@@ -502,54 +523,8 @@ async function revision() {
   LANGUE = L.langue;
 }
 
-function descanso() {
-  const v = $("voileFin");
-  v.hidden = false;
-  const min = Sync.pausa().minutos; // 5 ou 10 min, réglé par les parents
-  v.innerHTML = `<div class="horloge"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="68" stroke="rgba(255,255,255,.15)"/><circle id="arc" cx="75" cy="75" r="68" stroke="#F2B90F" stroke-linecap="round" stroke-dasharray="427" stroke-dashoffset="0"/></svg><span id="reste">${min}:00</span></div>
-    <h2>¡Descanso!</h2><p>Ahora: ${min} minutos de descanso. ¿Jugamos?</p>
-    <a class="gros vert" href="juegos.html?pausa=${encodeURIComponent(ID)}">¡A jugar!</a><a class="gros clair" href="album-animales.html">Ver mis animales</a>`;
-  // « ¡A jugar! » : défi physique de 30 s, choix du jeu, jeu qui s'arrête seul, ballena, puis retour ici (&despues).
-  dire(`¡Descanso! Ahora tienes ${min === 10 ? "diez" : "cinco"} minutos. ¿Jugamos? Te aviso cuando acabe.`);
-  // Une 2e séance, seulement proposée (jamais une 3e) : à la fin du minuteur, ou plus tôt avec « Ya he descansado ».
-  const propo = Deberes.deuxiemeSeance(ID);
-  let tic;
-  if (propo) {
-    const b = bouton("Ya he descansado", "clair");
-    b.addEventListener("click", () => { clearInterval(tic); proposer(propo); });
-    v.append(b);
-  }
-  const debut = Date.now(), total = min * 60 * 1000;
-  tic = setInterval(() => {
-    const r = Math.max(0, total - (Date.now() - debut)), s = Math.ceil(r / 1000);
-    $("reste").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    $("arc").style.strokeDashoffset = 427 * (1 - r / total);
-    if (!r) {
-      clearInterval(tic); sonBien();
-      if (propo) proposer(propo); else dire("¡Fin del descanso! Deja el juego, ¿seguimos?");
-    }
-  }, 500);
-}
-
-// Retour d'un jeu de la pause (seance.html?lecon=ID&despues) : la 2e séance proposée, ou « ¡Hasta mañana! ».
-function apresLaPause() {
-  const v = $("voileFin");
-  v.hidden = false;
-  const propo = Deberes.deuxiemeSeance(ID);
-  if (propo) return proposer(propo);
-  v.innerHTML = `<h2>¡Muy bien, Dorian!</h2><p>Has terminado los deberes de hoy. ¡Hasta mañana!</p>
-    <a class="gros" href="index.html">Volver</a><a class="gros clair" href="album-animales.html">Ver mis animales</a>`;
-  dire("¡Muy bien, Dorian! Has terminado los deberes de hoy. ¡Hasta mañana!");
-}
-
-// « ¿Hacemos también el inglés hoy? » : Dorian peut toujours dire non, sans rien perdre.
-function proposer(p, titre = "") {
-  const v = $("voileFin");
-  v.innerHTML = `<h2>${titre || "¡Muy bien, Dorian!"}</h2><p>Has terminado ${Deberes.matiere(ID)}.${titre ? "" : " Tu descanso ha acabado."}</p>
-    <p class="propo">${p.question}<br><span>${p.raison}</span></p>
-    <a class="gros" href="seance.html?lecon=${p.id}">${p.oui}</a><a class="gros clair" href="index.html">No, hoy ya está</a>`;
-  direSuite([[titre ? titre + " ¡Muy bien, Dorian!" : "¡Muy bien, Dorian! Tu descanso ha acabado.", "es-ES"], [p.question, "es-ES"], [p.raison, "es-ES"]]);
-}
+// Retour d'un ancien lien de la grande pause (…&despues) : il n'y a plus de pause entre deux séances.
+function apresLaPause() { location.replace("index.html"); }
 
 // ---------- Démarrage sans écran « ¡Empezamos! » ----------
 // Chrome peut refuser de parler tant que la page n'a pas été touchée : l'erreur « not-allowed » arrive tout de suite.
@@ -619,7 +594,12 @@ const VOZ = DEMO && PARAMS.has("voz");
 const Sortie = { libre: false, piege: false }; // voir « Sortie par erreur », plus bas
 const REPRISE = REGISTRAR && !PARAMS.has("despues") ? Deberes.reprendre(ID) : (Deberes.recuperer(), 0);
 Sync.vider();
-Sync.synchroniserProgreso(); // les cromos des autres téléphones : le sobre ne donnera pas un animal déjà gagné ailleurs
+Sync.synchroniserProgreso(); // les leçons faites sur les autres téléphones (elles comptent comme missions faites)
+// La mission de ce soir : le plan se fige quand elle commence (une sortie pendant la mission 2 reprend à la mission 2).
+if (REGISTRAR && !PARAMS.has("despues")) Deberes.entrer(ID);
+barreMissions($("missions"), { actuelle: ID });
+// Le texte de retour d'une mini-partie avant la dernière étape : « y ¡misión hecha! » ou « y ¡todo terminado! ».
+{ const p = Deberes.plan(); MiniPartidas.finTexte(p.ids.filter((k) => k !== ID && !p.faites[k]).length ? "misión hecha" : "todo terminado"); }
 if (DEMO) { if (!VOZ) window.dire = async () => {}; demoFaite = true; if (PARAMS.has("pause")) setTimeout(() => $("pause").click(), 300); }
 
 (async () => {

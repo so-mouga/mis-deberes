@@ -1,6 +1,7 @@
 // Les mini-parties entre les blocs de devoirs (BRIEF-mini-parties.md, décidé avec Kevin le 26 nov. 2026).
 // La séance est découpée en blocs de 2 ou 3 étapes ; après chaque bloc (sauf le dernier, qui finit par le paquet),
 // une partie courte s'ouvre par-dessus la séance (un cadre), puis le retour aux devoirs est immédiat.
+// Le dernier bloc finit sur le drapeau de la mission (29 nov. 2026, BRIEF-misiones.md : plus de paquet).
 // Chargé par seance.html après sync.js et avant moteur.js. Le jeu annonce sa fin par un message (pause-commun.js, finPartie).
 //
 // Réglages (page des parents, rubrique « Juegos » ; rangés dans la clé « pausa » des Ajustes, donc pas de redéploiement du script) :
@@ -59,14 +60,14 @@ const MiniPartidas = (() => {
         c.after(m); manettes[i] = m;
       }
     });
-    // Le paquet au bout (au lieu de l'étoile)
-    if (cases[n]) { cases[n].classList.add("case-sobre"); cases[n].innerHTML = `<span class="mini-sobre" aria-hidden="true"></span>`; }
+    // Le bout du chemin : le drapeau d'arrivée de la mission (29 nov. 2026 : il n'y a plus de paquet)
+    if (cases[n]) cases[n].classList.add("case-arrivee");
     chemin.classList.add("avec-jeux");
   }
   const planTexte = (n) => {
     let t = "";
     for (let i = 0; i < n; i++) { t += "✏️"; if (apres(i, n)) t += " 🎮 "; }
-    return t + " 🎁";
+    return t + " 🏁";
   };
 
   // ---- Quel jeu, quel animal : ils changent tout seuls, d'une partie à l'autre et d'un soir à l'autre ----
@@ -109,23 +110,31 @@ const MiniPartidas = (() => {
 
   // Joue la partie qui suit l'étape i (n étapes en tout). Résout quand Dorian revient aux devoirs.
   async function jouer(i, n) {
+    if (manettes[i]) manettes[i].classList.add("ici");
+    const v = await partie({ duree: R.duracion === "larga" ? "longue" : "courte" });
+    await retour(v, i, n);
+    if (manettes[i]) { manettes[i].classList.remove("ici"); manettes[i].classList.add("faite"); }
+  }
+
+  // Une partie dans le voile du jeu, jusqu'à son bravo (2 s). duree : « courte » (≈ 1 min) ou « longue » (≈ 2–3 min).
+  // Sert aussi au jeu entre deux missions (moteur.js, entreMissions). Renvoie le voile (resté ouvert).
+  async function partie({ duree = "courte" } = {}) {
     const v = voile();
     v.hidden = false; v.classList.remove("retour");
-    if (manettes[i]) manettes[i].classList.add("ici");
     speechSynthesis.cancel();
     const jeu = R.eleccion === "elige" ? await choisir(v) : suivant();
     ecrire("dorian.juegos.ultimo", jeu.id);
     const jouees = lire("dorian.juegos.jugados", {}); jouees[jeu.id] = Date.now(); ecrire("dorian.juegos.jugados", jouees);
 
     // Le jeu, dans un cadre plein écran
-    const src = `${jeu.page}?partie=${R.duracion === "larga" ? "longue" : "courte"}&animal=${animal()}&graine=${graine()}` + (P.get("partida") ? `&duree=${+P.get("partida")}` : "");
+    const src = `${jeu.page}?partie=${duree === "longue" ? "longue" : "courte"}&animal=${animal()}&graine=${graine()}` + (P.get("partida") ? `&duree=${+P.get("partida")}` : "");
     v.innerHTML = "";
     const cadre = document.createElement("iframe");
     cadre.className = "cadre-jeu"; cadre.title = jeu.nom; cadre.allow = "autoplay"; cadre.src = src;
     v.append(cadre);
     dire(jeu.nom + ". ¡A jugar!");
     const fin = await new Promise((ok) => {
-      const filet = setTimeout(() => ok({}), (R.duracion === "larga" ? 2 * 150 : 2 * 60) * 1000 + 30000); // si le jeu ne répond plus
+      const filet = setTimeout(() => ok({}), (duree === "longue" ? 2 * 150 : 2 * 60) * 1000 + 30000); // si le jeu ne répond plus
       function ecoute(ev) {
         if (ev.source !== cadre.contentWindow || !ev.data || ev.data.type !== "dorian:fin-partie") return;
         window.removeEventListener("message", ecoute); clearTimeout(filet); ok(ev.data);
@@ -136,19 +145,19 @@ const MiniPartidas = (() => {
     v.innerHTML = `<h2>${fin.titre || "¡Muy bien!"}</h2>${fin.phrase ? `<p>${fin.phrase}</p>` : ""}`;
     sonBien();
     await Promise.race([dire((fin.titre || "¡Muy bien!") + " " + (fin.phrase || "")), attendre(2500)]);
-    await retour(v, i, n);
-    if (manettes[i]) { manettes[i].classList.remove("ici"); manettes[i].classList.add("faite"); }
+    return v;
   }
+  const fermer = () => { const v = voile(); v.hidden = true; v.innerHTML = ""; v.classList.remove("retour"); };
 
   // Le retour aux devoirs : court et positif, un gros « ¡Seguimos! » qui se remplit ; à 8 s, l'exercice repart tout seul.
   function retour(v, i, n) {
     const { c, dernier } = restant(i, n);
     const quoi = c === 1 ? "1 ejercicio" : `${c} ejercicios`;
     const nombre = c === 1 ? "un ejercicio" : `${["", "", "dos", "tres", "cuatro"][c] || c} ejercicios`;
-    const suite = dernier ? `y ¡tu sobre! <span class="mini-sobre" aria-hidden="true"></span>` : "y otra partida 🎮";
+    const suite = dernier ? `y ¡${FIN[0]}! 🏁` : "y otra partida 🎮";
     v.classList.add("retour");
     v.innerHTML = `<h2>¡Muy bien!</h2><p>Ahora ${quoi} ${suite}</p><button class="gros seguimos" id="seguimos"><i></i><span>¡Seguimos!</span></button>`;
-    dire(`¡Muy bien! Ahora ${nombre} ` + (dernier ? "y tu sobre." : "y otra partida."));
+    dire(`¡Muy bien! Ahora ${nombre} ` + (dernier ? `y ¡${FIN[0]}!` : "y otra partida."));
     return new Promise((ok) => {
       const b = document.getElementById("seguimos");
       const fini = () => { clearTimeout(t); v.hidden = true; v.innerHTML = ""; v.classList.remove("retour"); ok(); };
@@ -157,7 +166,10 @@ const MiniPartidas = (() => {
       b.addEventListener("click", () => { sonTouche(); fini(); }, { once: true });
     });
   }
+  // Ce qui suit le dernier bloc : « misión hecha » ou « todo terminado » (réglé par moteur.js selon les missions).
+  const FIN = ["misión hecha"];
+  const finTexte = (t) => { FIN[0] = t; };
   const TEST_RELANCE = P.get("relance") ? +P.get("relance") * 1000 : 8000;
 
-  return { actif, reglages: R, apres, decorer, jouer, planTexte, JEUX };
+  return { actif, reglages: R, apres, decorer, jouer, partie, fermer, finTexte, planTexte, JEUX };
 })();

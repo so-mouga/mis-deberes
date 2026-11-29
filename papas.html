@@ -185,6 +185,9 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
 .choix-l{display:inline-flex;border:1px solid var(--trait-fort);border-radius:10px;overflow:hidden}
 .choix-l button{padding:8px 12px;font-size:14px;font-weight:600;color:var(--encre-2)}
 .choix-l button[aria-pressed=true]{background:var(--accent-doux);color:var(--accent)}
+.choix-l.plein{display:flex;margin-top:8px}
+.choix-l.plein button{flex:1;padding:10px 8px;font-size:15px}
+.choix-l.plein button+button{border-left:1px solid var(--trait-fort)}
 .choix-l.col{display:flex;flex-direction:column;margin-top:8px}
 .choix-l.col button{text-align:left;padding:11px 14px}
 .choix-l.col button + button{border-top:1px solid var(--trait)}
@@ -266,7 +269,7 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
 <script src="lecons.js?v=14"></script>
 <script src="maths.js?v=17"></script>
 <script src="sync.js?v=8"></script>
-<script src="deberes.js?v=7"></script>
+<script src="deberes.js?v=9"></script>
 <script>
   // ================= Textes (français / espagnol) : aucun texte en dur ailleurs =================
   const T = {
@@ -280,6 +283,9 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       oubliFaux: "Ce lien n'est pas celui de cet appareil.",
       sAjour: (h) => `À jour · ${h}`, sSync: "Synchronisation…", sGarde: (h) => `Enregistré · ${h}`, sEnregistre: "Enregistrement…", sPasGarde: "Pas enregistré", reessayer: "Réessayer",
       sHorsLigne: (d) => `Pas d'internet · données de ${d}`, sAvant: "avant",
+      gMis: "Les devoirs du soir", misLab: "Devoirs par jour", misAide: "Les jours difficiles, passe à 1. Ça vaut aussi chez la grand-mère : elle n'a rien à régler.",
+      jeuMisLab: "Jeu entre les devoirs", jeuCourt: "Court · 2–3 min", jeuLong: "Long · 5 min",
+      cesoirN: (n) => `Ce soir, Dorian fait ${n} devoir${n > 1 ? "s" : ""} :`, cesoirFini: "Ce soir, tout est fait :",
       cesoirLab: "Ce soir, Dorian fait :", dejaFait: "Ce soir, Dorian a déjà fait :", changer: "Choisir une autre leçon pour ce soir", auto: "Automatique (conseillé)",
       r_forzada: "Choisie par un parent pour ce soir.", r_plan: "Prévue au planning d'aujourd'hui.", r_examen: (d) => `Examen ${d} : cette matière passe avant.`,
       r_repaso: "Jour du Repaso : il revoit ce qui lui a coûté.", r_turno: "Au programme : l'appli fait le thème qu'il sait le moins.", r_ninguno: "Rien n'est coché dans Leçons : coche ce qu'il doit travailler.",
@@ -326,6 +332,9 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       oubliFaux: "Ese enlace no es el de este dispositivo.",
       sAjour: (h) => `Al día · ${h}`, sSync: "Sincronizando…", sGarde: (h) => `Guardado · ${h}`, sEnregistre: "Guardando…", sPasGarde: "No guardado", reessayer: "Reintentar",
       sHorsLigne: (d) => `Sin conexión · datos de ${d}`, sAvant: "antes",
+      gMis: "Los deberes de la tarde", misLab: "Deberes por día", misAide: "Los días difíciles, pon 1. Vale también en casa de la abuela: ella no tiene que tocar nada.",
+      jeuMisLab: "Juego entre deberes", jeuCourt: "Corto · 2–3 min", jeuLong: "Largo · 5 min",
+      cesoirN: (n) => `Hoy, Dorian hace ${n} ${n > 1 ? "deberes" : "deber"}:`, cesoirFini: "Hoy, todo está hecho:",
       cesoirLab: "Hoy, Dorian hace:", dejaFait: "Hoy, Dorian ya ha hecho:", changer: "Elegir otra lección para hoy", auto: "Automático (recomendado)",
       r_forzada: "Elegida por papá o mamá para hoy.", r_plan: "Prevista en la planificación de hoy.", r_examen: (d) => `Examen ${d}: esta asignatura va primero.`,
       r_repaso: "Día del repaso: repasa lo que le costó.", r_turno: "En el programa: la app hace el tema que menos sabe.", r_ninguno: "No hay nada marcado en Lecciones: marca lo que tiene que trabajar.",
@@ -533,14 +542,16 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     // Même calcul que sur le téléphone de Dorian : mêmes réglages, mêmes leçons faites, mêmes points ratés.
     const c = Deberes.choisir({ ajustes: A, hechas: h, repaso: pendientes ? {} : null, hoy: hoy(), pts: (P && P.puntos) || null });
     const raison = c.raison === "examen" ? t("r_examen", quand(c.examen)) : t("r_" + c.raison);
-    const nomC = c.id === REPASO ? t("repasoNom") : titreComplet(c.id);
     const f = A.forzada && A.forzada.fecha === hoy() ? A.forzada.lecon : "";
-    let cesoir;
-    if (faitesAuj.length && !f) {
-      cesoir = `<span class="lab">${t("dejaFait")}</span>${faitesAuj.map((s) => `<span class="quoi">✓ ${echap(s.leccion === REPASO ? s.titulo : titreComplet(s.leccion))}</span>`).join("")}`;
-    } else {
-      cesoir = `<span class="lab">${t("cesoirLab")}</span><span class="quoi">${echap(nomC)}</span><p>${raison}</p>`;
-    }
+    // Las misiones (29 nov. 2026) : les devoirs du soir dans l'ordre, ceux déjà faits cochés ; même calcul que sur le téléphone.
+    const { porDia } = Deberes.reglageMissions(A);
+    const base = [...new Set(faitesAuj.slice().sort((x, y) => String(x.inicio).localeCompare(String(y.inicio))).map((s) => s.leccion))];
+    const ids = Deberes.planifier({ base, porDia: Math.max(porDia, base.length), ajustes: A, hechas: h, hoy: hoy(), pts: (P && P.puntos) || null, repaso: pendientes ? {} : null });
+    const nomM = (k) => (k === REPASO ? t("repasoNom") : titreComplet(k));
+    const fini = ids.every((k) => base.includes(k));
+    const cesoir = `<span class="lab">${fini ? t("cesoirFini") : t("cesoirN", ids.length)}</span>`
+      + ids.map((k, i) => `<span class="quoi">${base.includes(k) ? "✓" : i + 1 + "."} ${echap(nomM(k))}</span>`).join("")
+      + (ids[base.length] === c.id ? `<p>${raison}</p>` : "");
     const choix = forcerOuvert || f
       ? `<select id="forcer" aria-label="${t("changer")}"><option value="">${t("auto")}</option>${MAT.map((m) => `<optgroup label="${t(m)}">${leconsDe(m).map((k) => `<option value="${k}"${k === f ? " selected" : ""}>${echap(nomLecon(k))}</option>`).join("")}</optgroup>`).join("")}</select>`
       : `<button class="lien" data-forcer>${t("changer")}</button>`;
@@ -637,6 +648,8 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     const connus = Array.isArray(j.conocidos) ? j.conocidos : CONNUS_AVANT;
     return { ...j, permitidos: JEUX.map(([id]) => id).filter((id) => j.permitidos.includes(id) || !connus.includes(id)) };
   };
+  // Las misiones (BRIEF-misiones.md) : pausa.misiones = { porDia: 1 | 2 | 3, juego: "corto" | "largo" }, défaut 2 et corto.
+  const changerMissions = (partiel) => changer({ pausa: { ...(A.pausa || {}), misiones: { ...Deberes.reglageMissions(A), ...partiel } } });
   const changerJeux = (partiel) => changer({ pausa: { ...(A.pausa || {}), juegos: { ...juegos(), ...partiel, conocidos: JEUX.map(([id]) => id) } } });
 
   function pageReglages() {
@@ -645,7 +658,12 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
     const ap = Object.entries((P && P.aparatos) || {}).sort((x, y) => String(y[1].visto).localeCompare(String(x[1].visto)));
     const vu = (iso) => { const j = Deberes.jour(new Date(iso)); return j === hoy() ? `${t("auj")} ${heure(iso)}` : quand(j); };
     const jx = juegos();
+    const mis = Deberes.reglageMissions(A);
     return `<h1>${t("reglages")}</h1>
+      <h2>${t("gMis")}</h2><div class="carte">
+        <div class="reglage" style="display:block"><span class="lib">${t("misLab")}</span><div class="choix-l plein" role="group" aria-label="${t("misLab")}">${[1, 2, 3].map((n) => `<button data-mis-n="${n}" aria-pressed="${mis.porDia === n}">${n}</button>`).join("")}</div><p class="petit" style="margin-top:6px">${t("misAide")}</p></div>
+        <div class="reglage" style="display:block"><span class="lib">${t("jeuMisLab")}</span><div class="choix-l plein" role="group" aria-label="${t("jeuMisLab")}"><button data-mis-j="corto" aria-pressed="${mis.juego === "corto"}">${t("jeuCourt")}</button><button data-mis-j="largo" aria-pressed="${mis.juego === "largo"}">${t("jeuLong")}</button></div></div>
+      </div>
       <h2>${t("gJeu")}</h2><div class="carte">
         <div class="reglage" style="display:block"><span class="lib">${t("modeLab")}</span><div class="choix-l col" role="group" aria-label="${t("modeLab")}"><button data-mode="mini" aria-pressed="${jx.modo === "mini"}">${t("modeMini")}</button><button data-mode="pausa" aria-pressed="${jx.modo === "pausa"}">${t("modeGrande")}</button></div></div>
         ${jx.modo === "mini" ? `${reg(t("blocLab"), `<select id="blocJeux" aria-label="${t("blocLab")}">${[2, 3].map((n) => opt(n, t("blocN", n), +jx.bloque === 2 ? 2 : 3)).join("")}</select>`)}<div class="reglage" style="display:block"><span class="lib">${t("jeuxLab")}</span>
@@ -653,7 +671,6 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
           <p class="petit" id="msgJeux" role="alert" style="margin-top:2px"></p></div>` : `
         ${reg(t("trabajo"), `<select id="trabajoMin" aria-label="${t("trabajo")}">${[10, 15, 20].map((n) => opt(n, t("mn", n), [15, 20].includes(pz.trabajo) ? pz.trabajo : 10)).join("")}</select>`)}
         ${reg(t("pausa"), `<select id="pausaMin" aria-label="${t("pausa")}">${[5, 10].map((n) => opt(n, t("mn", n), pz.minutos === 10 ? 10 : 5)).join("")}</select>`)}`}
-        ${reg(echap(nbParties()), `<button class="btn" id="regalar">${t("offrir")}</button>`)}
         ${reg(t("libre"), `<input type="checkbox" class="inter" id="libreBonus" aria-label="${t("libre")}"${pz.libreEnBonus ? " checked" : ""}>`)}
       </div>
       <h2>${t("gSeance")}</h2><div class="carte">
@@ -727,7 +744,8 @@ select,input[type=date],input[type=text]{min-height:44px;border-radius:10px;bord
       jourVu = jourVu === x.dataset.j ? null : x.dataset.j; afficher(); return;
     }
     if ((x = el("[data-mode]"))) return changerJeux({ modo: x.dataset.mode });
-    if (el("#regalar")) return regaler();
+    if ((x = el("[data-mis-n]"))) return changerMissions({ porDia: +x.dataset.misN });
+    if ((x = el("[data-mis-j]"))) return changerMissions({ juego: x.dataset.misJ === "largo" ? "largo" : "corto" });
     if (el("#creerLien")) return creerLien();
     if (el("#partager")) { navigator.share?.({ title: t("marque"), text: t("partageTexte"), url: lienCree }).catch(() => {}); return; }
     if ((x = el("#copier"))) { navigator.clipboard.writeText(lienCree).then(() => { x.textContent = t("copie"); }).catch(() => prompt(t("copierPrompt"), lienCree)); return; }

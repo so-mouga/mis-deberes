@@ -28,11 +28,17 @@ if (MODE_PARTIE && window.parent !== window) {
 // ou si un adulte les a ouverts pour la journée (un calcul, sur l'accueil). Pendant la pause entre deux séances (?pausa=ID), toujours.
 const JEUX_OUVERTS_CLE = "dorian.juegos.abiertos"; // « AAAA-MM-JJ » : le jour où un adulte les a ouverts
 const aujourdhuiJeu = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// Depuis le 29 nov. 2026 (BRIEF-misiones.md) : seulement quand toutes les missions du jour sont faites (« ¡Todo terminado! »),
+// pas dès la première. Sur ce téléphone, le plan de la soirée (« dorian.misiones ») le dit ; venant d'un autre téléphone,
+// on compte les leçons faites aujourd'hui (progression partagée) par rapport au réglage « Deberes por día » (2 par défaut).
 function juegosAbiertos() {
   const hoy = aujourdhuiJeu();
   try {
     if (localStorage.getItem(JEUX_OUVERTS_CLE) === hoy) return true;
-    return Object.values(JSON.parse(localStorage.getItem("dorian.hechas")) || {}).includes(hoy);
+    const m = JSON.parse(localStorage.getItem("dorian.misiones"));
+    if (m && m.fecha === hoy && Array.isArray(m.ids) && m.ids.length && m.ids.every((k) => m.faites && m.faites[k])) return true;
+    const porDia = +((((JSON.parse(localStorage.getItem("dorian.ajustes")) || {}).pausa || {}).misiones || {}).porDia) || 2;
+    return Object.values(JSON.parse(localStorage.getItem("dorian.hechas")) || {}).filter((d) => d === hoy).length >= Math.min(3, Math.max(1, porDia));
   } catch { return false; }
 }
 const ouvrirJuegosHoy = () => { try { localStorage.setItem(JEUX_OUVERTS_CLE, aujourdhuiJeu()); } catch {} };

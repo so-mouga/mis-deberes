@@ -16,19 +16,48 @@
   .ecran{height:100dvh;min-height:0;overflow:hidden}
   header{display:flex;align-items:center;gap:12px}
   h1{flex:1;font-weight:850;font-size:clamp(28px,8.2vw,34px);letter-spacing:-.02em;line-height:1.05}
-  .centre{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px}
-  .lecon{background:var(--page-fonce);border-radius:24px;padding:20px 18px;display:flex;flex-direction:column;gap:14px}
-  .lecon .bandeau{font-size:26px;line-height:1.2}
-  .lecon p{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:19px;font-weight:700;color:var(--encre-douce)}
-  .mini-sobre{width:26px;height:32px;border-radius:4px;flex:none;background:linear-gradient(135deg,var(--rouge) 0 50%,var(--jaune) 50%)}
-  .centre .gros{min-height:92px;font-size:34px}
+  .centre{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+  /* Las misiones de hoy (29 nov. 2026, BRIEF-misiones.md) : tout le chemin de la soirée jusqu'au drapeau d'arrivée */
+  .hoy{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+  .hoy span{color:var(--jaune)}
+  .liste-missions{display:flex;flex-direction:column;gap:5px}
+  .liste-missions .mi{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 12px 6px 10px;border-radius:16px;background:var(--page-fonce);box-shadow:0 4px 0 var(--page-ombre);font-weight:800;font-size:19px;line-height:1.1}
+  .liste-missions .mi .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--marine);font-weight:900;font-size:18px}
+  .liste-missions .mi small{display:block;font-size:14px;font-weight:600;color:var(--encre-douce);margin-top:2px}
+  .liste-missions .mi.faite{background:var(--vert);box-shadow:0 4px 0 var(--vert-f)}
+  .liste-missions .mi.faite .n{color:var(--vert)}
+  .liste-missions .mi.faite small{color:#DDF5E5}
+  .liste-missions .mi.ici{outline:3px solid var(--jaune);outline-offset:2px}
+  .liste-missions .mi-jeu{display:flex;align-items:center;gap:8px;height:20px;padding-left:16px;color:var(--jaune);font-size:15px;font-weight:700}
+  .liste-missions .mi-jeu svg{width:20px;height:20px}
+  .liste-missions .mi-jeu em{font-style:normal;color:var(--encre-douce)}
+  .liste-missions .mi-jeu.faite{opacity:.5}
+  .liste-missions .mi-fin{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:16px;border:3px dashed rgba(255,255,255,.35);font-weight:800;font-size:17px}
+  .liste-missions .mi-fin svg{width:22px;height:22px}
+  .liste-missions .mi-fin em{font-style:normal}
+  .liste-missions .mi-fin.gagne{border:0;background:var(--jaune);color:var(--marine);box-shadow:0 4px 0 var(--jaune-f)}
+  /* 3 missions : plus serré, pour que rien ne défile en 360 × 640 */
+  .liste-missions.trois .mi{min-height:48px;padding:4px 12px 4px 10px}
+  .liste-missions.trois .mi-jeu{height:16px}
+  .liste-missions.trois .mi-jeu em{display:none}
+  .liste-missions.trois .mi-fin{min-height:36px}
+  .liste-missions.fini .mi small{display:none}
+  /* Le résumé pour l'adulte, quand tout est fini (le même qu'à la fin de la séance) */
+  .adulte{width:100%;background:#F6F2E8;color:var(--marine);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+  .adulte .ad-t{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5A6378}
+  .adulte .ad-l{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
+  .adulte .ad-l b{font-weight:800}
+  .adulte .ad-calme{font-size:16px;font-weight:800;color:#1F7340}
+  .adulte .ad-vite{display:flex;align-items:flex-start;gap:8px;font-size:15px;font-weight:700;color:#8A4200;line-height:1.3}
+  .adulte .ad-pt{flex:none;width:10px;height:10px;border-radius:50%;background:currentColor;margin-top:5px}
+  .gros[hidden]{display:none}
+  .centre .gros{min-height:80px;font-size:31px}
   /* Les histoires du soir (26 nov. 2026) : discrètes le jour ; à partir de 19 h 30, mises en avant (en premier si les devoirs sont faits). */
   .noche{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:22px;font-size:17px;font-weight:700;color:var(--encre-douce);background:rgba(16,23,46,.35);white-space:nowrap;gap:8px}
   .noche.soir{min-height:64px;border-radius:32px;font-size:23px;font-weight:850;color:#ECE5D3;background:#10172E;box-shadow:0 6px 0 #070B19}
-  .centre:has(.noche){gap:18px}
-  .centre:has(.noche.soir){gap:14px}
-  .centre:has(.noche.soir) .gros{min-height:76px;font-size:30px}
-  .centre:has(.noche.soir) .lecon{padding:14px 16px;gap:10px}
+  .centre:has(.noche){gap:14px}
+  .centre:has(.noche.soir){gap:12px}
+  .centre:has(.noche.soir) .gros{min-height:72px;font-size:29px}
   .animales{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border-radius:20px;padding:10px 14px}
   .animales b{flex:1;font-size:19px;font-weight:800}
   .animales b small{display:block;font-size:15px;font-weight:600;color:var(--encre-douce)}
@@ -58,11 +87,10 @@
   </header>
 
   <div class="centre">
-    <section class="lecon">
-      <span class="bandeau" id="bandeau"></span>
-      <p>≈ 10 min · y luego tu sobre <span class="mini-sobre" aria-hidden="true"></span></p>
-    </section>
-    <a class="gros" id="go">¡A los deberes!</a>
+    <h2 class="hoy" id="hoy"></h2>
+    <div class="liste-missions" id="misiones" aria-label="Misiones de hoy"></div>
+    <div id="resume"></div>
+    <a class="gros" id="go">¡A la misión 1!</a>
     <div id="juegos"></div>
     <a class="noche" id="noche" href="historias.html">🌙 Historia de esta noche</a>
   </div>
@@ -85,9 +113,9 @@
 <script src="maths.js?v=17"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=8"></script>
-<script src="deberes.js?v=7"></script>
+<script src="deberes.js?v=9"></script>
 <script>const NE_PAS_VERROUILLER = true;</script>
-<script src="pause-commun.js?v=4"></script>
+<script src="pause-commun.js?v=5"></script>
 <script>
   // La séance du jour est choisie par deberes.js (réglages des parents, contrôles, Repaso) ; ?lecon=X l'impose.
   const DEMANDEE = new URLSearchParams(location.search).get("lecon");
@@ -134,16 +162,34 @@
     setTimeout(nouveauCalcul, 400);
   });
 
-  let ID;
+  // Las misiones de hoy (29 nov. 2026) : le plan de la soirée (deberes.js), la prochaine mission, et « ¡Todo terminado! ».
+  let ID, P;
+  const NOMBRES = ["", "una", "dos", "tres"];
   function afficher() {
-    ID = LECONS[DEMANDEE] ? DEMANDEE : Deberes.leconDuJour().id;
-    const L = LECONS[ID];
-    $("bandeau").textContent = L.titre;
-    $("go").href = "seance.html?lecon=" + ID;
+    P = Deberes.plan();
+    const n = P.ids.length, fini = Deberes.toutFini(P);
+    ID = LECONS[DEMANDEE] ? DEMANDEE : Deberes.prochaine(P) || P.ids[0];
+    const k = P.ids.indexOf(ID) + 1 || P.ids.filter((x) => P.faites[x]).length + 1;
+    $("hoy").innerHTML = fini ? "¡Todo terminado!" : `Hoy: <span>${n} ${n > 1 ? "misiones" : "misión"}</span>`;
+    $("misiones").innerHTML = Deberes.htmlMissions(P, { sujets: true });
+    $("misiones").classList.toggle("trois", n > 2 || fini); // serrée : 3 missions, ou le résumé adulte en dessous
+    $("misiones").classList.toggle("fini", fini);
+    $("resume").innerHTML = fini ? Deberes.htmlResume(Deberes.resumeMissions(P)) : "";
+    $("resume").hidden = !fini;
+    $("go").hidden = fini;
+    $("go").textContent = n > 1 ? `¡A la misión ${k}!` : "¡A los deberes!";
+    $("go").href = "seance.html?lecon=" + encodeURIComponent(ID);
+    afficherJuegos();
   }
   afficher();
-  $("ecouter").addEventListener("click", () =>
-    dire(`¡Hola Dorian! Hoy: ${LECONS[ID].titre}. Al terminar, abrirás un sobre con un animal sorpresa. Toca: a los deberes.`));
+  $("ecouter").addEventListener("click", () => {
+    if (Deberes.toutFini(P)) return dire("¡Todo terminado, Dorian! ¡Muy bien! Ya puedes jugar.");
+    const mats = P.ids.map((k) => Deberes.nomMission(k).mat.toLowerCase());
+    const n = P.ids.length;
+    dire(n > 1
+      ? `¡Hola Dorian! Hoy: ${NOMBRES[n] || n} misiones. ${mats.join(", y después ")}. Entre las misiones, un juego. Toca el botón amarillo.`
+      : `¡Hola Dorian! Hoy: una misión, ${mats[0]}. Toca: a los deberes.`);
+  });
 
   // Synchronisation : une séance restée en attente part, et les réglages des parents arrivent (sans rien bloquer).
   // La progression (cromos, leçons faites, points à revoir) est fusionnée avec celle des autres téléphones de Dorian.

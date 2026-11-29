@@ -190,11 +190,13 @@ const Deberes = (() => {
     };
   }
 
-  // La séance est finie (avant le sobre). Repaso : un point réussi (sans erreur) gagne une réussite ;
+  // La séance (une mission) est finie. Repaso : un point réussi (sans erreur) gagne une réussite ;
   // après 2 réussites lors de Repasos différents, il sort de la liste.
-  // avisos : drapeaux pour le suivi parent (jamais une note).
-  function terminer({ avisos = [] } = {}) {
-    if (!S) return;
+  // avisos : drapeaux pour le suivi parent (jamais une note) ; trabajo : le temps de travail (ms), pour le résumé adulte.
+  // Renvoie la mission suivante de la soirée (son id), ou null si tout est terminé.
+  // Plus de ticket de jeu (29 nov. 2026) : le jeu entre deux missions est automatique.
+  function terminer({ avisos = [], trabajo = 0 } = {}) {
+    if (!S) return null;
     S.fin = new Date().toISOString();
     S.avisos = avisos;
     const L = LECONS[S.leccion];
@@ -214,7 +216,9 @@ const Deberes = (() => {
     try { localStorage.removeItem(CLE_EN_CURSO); } catch {}
     S = null;
     Sync.vider();
-    Tickets.ganar("s-" + id, { motivo: "sesion", leccion }); // 1 séance terminée = 1 partie (envoie aussi la progression)
+    const suite = missionFaite(leccion, { trabajo, avisos });
+    Sync.synchroniserProgreso(); // les leçons faites partent vers les autres téléphones (les jeux s'y ouvrent aussi)
+    return suite;
   }
 
   // Au lancement : une séance commencée et jamais finie (appli fermée, il a craqué) part aussi, marquée « sin terminar ».
@@ -242,11 +246,11 @@ const Deberes = (() => {
   function etape(i) { if (S) { S.etape = i; garder(); } }
 
   // ---- Les étapes, nommées (écran du jour) ----
-  const ICONE = { descubre: "oeil", toca: "oreille", elige: "question", vrai: "ok", letras: "lettres", papa: "duo", cuaderno: "crayon", palitos: "palitos", problema: "calcul", fin: "etoile" };
+  const ICONE = { descubre: "oeil", toca: "oreille", elige: "question", vrai: "ok", letras: "lettres", papa: "duo", cuaderno: "crayon", palitos: "palitos", problema: "calcul", fin: "drapeau" };
   function nomEtape(e) {
     if (e.type === "elige") return e.tren || e.questions.some((q) => q.wagons) ? "El tren" : "Elige";
     if (e.type === "problema") return e.problemes.length > 1 ? "Problemas" : "Un problema";
-    return { descubre: "Descubre", toca: "Escucha y toca", vrai: "¿Es verdad?", letras: "Completa", papa: "Con un mayor", cuaderno: "En el cuaderno", palitos: "Palitos", fin: "¡Tu sobre!" }[e.type] || e.type;
+    return { descubre: "Descubre", toca: "Escucha y toca", vrai: "¿Es verdad?", letras: "Completa", papa: "Con un mayor", cuaderno: "En el cuaderno", palitos: "Palitos", fin: "¡Misión hecha!" }[e.type] || e.type;
   }
 
   // ---- « Esta semana » : les thèmes cochés par les parents, avec leur état ----
@@ -327,5 +331,138 @@ const Deberes = (() => {
     return file;
   }
 
-  return { etatLecon, matiereDe, estMelange, etapesRevision, reconstruireRepaso, ICONE, nomEtape, semaine, deuxiemeSeance, matiere, jour, ecart, quand, choisir, leconDuJour, leconRepaso, puntos, rejouables, hechas, commencer, erreur, pause, terminer, recuperer, reprendre, etape, REPASO };
+  // ---- Las misiones de hoy (BRIEF-misiones.md, décidé avec Kevin le 29 nov. 2026) ----
+  // Plusieurs devoirs enchaînés le même soir, un jeu automatique entre deux, et une seule vraie fin (« ¡Todo terminado! »).
+  // Réglages (page des parents, rangés dans la clé « pausa » du Sheet : rien à redéployer) :
+  //   pausa.misiones = { porDia: 1 | 2 | 3, juego: "corto" | "largo" }. Sans réglage : 2 et corto.
+  // Le plan de la soirée, gardé sur le téléphone (localStorage « dorian.misiones ») :
+  //   { fecha, ids: [leçon, …], faites: { leçon: { trabajo: ms, avisos: [], fin } }, fige: bool, n }
+  //   « fige » : une mission a commencé, le plan ne bouge plus (sauf si les parents changent le nombre).
+  // Une leçon déjà faite aujourd'hui (sur ce téléphone ou un autre, via la progression) compte comme une mission faite.
+  const CLE_MISIONES = "dorian.misiones";
+  function reglageMissions(ajustes = Sync.ajustes()) {
+    const m = ((ajustes || {}).pausa || {}).misiones || {};
+    return { porDia: [1, 2, 3].includes(+m.porDia) ? +m.porDia : 2, juego: m.juego === "largo" ? "largo" : "corto" };
+  }
+  // La mission suivante : ce que deuxiemeSeance aurait proposé (examen dans 1 ou 2 jours, thème pas encore fait
+  // cette semaine à partir du jeudi), sinon la prochaine leçon que choisir donne. Jamais une leçon déjà dans le plan.
+  function candidatSuivant({ exclus, ajustes, h, hoy, pts, repaso }) {
+    const a = ajustes || {};
+    const temas = a.temas || {};
+    const E = (k) => etatLecon(temas[k], hoy);
+    if (((temas.__plan || {})[hoy] || []).length <= 1) {
+      const cands = Object.keys(LECONS).filter((k) => k !== REPASO && !exclus.includes(k) && E(k).programme && !estMelange(k) && h[k] !== hoy);
+      const examen = cands.filter((k) => E(k).examen && [1, 2].includes(E(k).jours)).sort((x, y) => E(x).examen.localeCompare(E(y).examen))[0];
+      const finSemaine = [4, 5, 6, 0].includes(new Date(hoy + "T12:00").getDay());
+      const pasFait = finSemaine && cands.find((k) => !(h[k] && h[k] >= lundi(hoy)));
+      if (examen || pasFait) return examen || pasFait;
+    }
+    const c = choisir({ ajustes: { ...a, forzada: null }, hechas: h, repaso, hoy, pts });
+    return c.raison !== "ninguno" && (LECONS[c.id] || c.id === REPASO) && !exclus.includes(c.id) && h[c.id] !== hoy ? c.id : null;
+  }
+  // Le plan complet à partir des missions déjà fixées (base) : pur, utilisé aussi par la page des parents.
+  function planifier({ base = [], porDia, ajustes, hechas: hh = {}, hoy = jour(), pts = null, repaso = null }) {
+    const h = { ...hh }, ids = [...base];
+    ids.forEach((id) => { h[id] = hoy; });
+    while (ids.length < porDia) {
+      const id = ids.length === 0 && !base.length
+        ? choisir({ ajustes, hechas: hh, repaso, hoy, pts }).id
+        : candidatSuivant({ exclus: ids, ajustes, h, hoy, pts, repaso });
+      if (!id || ids.includes(id) || !(LECONS[id] || (id === REPASO && repaso))) break;
+      ids.push(id); h[id] = hoy;
+    }
+    return ids;
+  }
+  const faitesAujourdhui = (hoy) => Object.keys(hechas()).filter((k) => hechas()[k] === hoy && (LECONS[k] || k === REPASO));
+  // Le plan de ce soir (recalculé tant qu'aucune mission n'a commencé : les réglages peuvent encore arriver).
+  function plan(hoy = jour()) {
+    const ajustes = Sync.ajustes();
+    const { porDia } = reglageMissions(ajustes);
+    let p = lire(CLE_MISIONES, null);
+    if (!p || p.fecha !== hoy || !Array.isArray(p.ids)) p = { fecha: hoy, ids: [], faites: {}, fige: false };
+    p.faites = p.faites || {};
+    // Les leçons faites aujourd'hui ailleurs (autre téléphone, accès libre) comptent comme faites.
+    faitesAujourdhui(hoy).forEach((k) => { if (!p.faites[k]) p.faites[k] = { trabajo: 0, avisos: [], ailleurs: true }; });
+    if (!p.fige || p.n !== porDia || p.ids.some((k) => !LECONS[k])) {
+      const base = [...p.ids.filter((k) => p.faites[k]), ...Object.keys(p.faites).filter((k) => !p.ids.includes(k))].filter((k) => LECONS[k]);
+      const cours = p.fige && p.ids.find((k) => !p.faites[k] && LECONS[k]);
+      if (cours) base.push(cours);
+      const n = Math.max(porDia, base.length);
+      p.ids = base.length >= n ? base : planifier({ base, porDia: n, ajustes, hechas: hechas(), hoy, pts: puntos(), repaso: LECONS[REPASO] || null });
+      if (!p.ids.length) p.ids = [leconDuJour().id];
+      p.n = porDia;
+    }
+    ecrire(CLE_MISIONES, p);
+    return p;
+  }
+  // Une mission commence (séance enregistrée) : le plan se fige. Une leçon hors plan (choisie par un parent, ?lecon=)
+  // prend la place de la prochaine mission tant que rien n'a commencé.
+  function entrer(id) {
+    let p = plan();
+    if (!p.ids.includes(id) && !p.fige) {
+      const base = [...p.ids.filter((k) => p.faites[k]), id];
+      const { porDia } = reglageMissions();
+      p.ids = planifier({ base, porDia: Math.max(porDia, base.length), ajustes: Sync.ajustes(), hechas: hechas(), pts: puntos(), repaso: LECONS[REPASO] || null });
+    }
+    p.fige = true;
+    ecrire(CLE_MISIONES, p);
+    return p;
+  }
+  // La mission est finie : on garde son temps de travail et ses drapeaux ; renvoie la suivante (ou null).
+  function missionFaite(id, { trabajo = 0, avisos = [] } = {}) {
+    const p = lire(CLE_MISIONES, null) || plan();
+    if (p.fecha !== jour()) return null;
+    p.faites = p.faites || {};
+    p.faites[id] = { trabajo, avisos, fin: new Date().toISOString() };
+    if (!p.ids.includes(id)) p.ids.push(id);
+    ecrire(CLE_MISIONES, p);
+    return p.ids.find((k) => !p.faites[k] && LECONS[k]) || null;
+  }
+  const prochaine = (p = plan()) => p.ids.find((k) => !p.faites[k]) || null;
+  const toutFini = (p = plan()) => !!p.ids.length && p.ids.every((k) => p.faites[k]);
+  // Le nom d'une mission pour Dorian : « Inglés » et son sujet court (« La casa »).
+  const NOM_MAT = { en: "Inglés", fr: "Francés", ma: "Mates" };
+  function nomMission(id) {
+    const L = LECONS[id] || {};
+    if (id === REPASO || L.repaso) return { mat: "Repaso", sujet: "Lo que costó" };
+    const [m, s] = String(L.titre || id).split(" · ");
+    return { mat: NOM_MAT[matiereDe(id)] || m, sujet: s || L.sujet || "" };
+  }
+  // Le résumé pour l'adulte (jamais une note) : nombre de devoirs, temps de travail, et ce qui a été fait trop vite.
+  function resumeMissions(p = plan()) {
+    const faites = p.ids.filter((k) => p.faites[k]);
+    const ms = faites.reduce((s, k) => s + (+p.faites[k].trabajo || 0), 0);
+    const mat = (k) => nomMission(k).mat.toLowerCase();
+    const rapides = faites.filter((k) => (p.faites[k].avisos || []).includes("rapida")).map(mat);
+    const azar = faites.filter((k) => (p.faites[k].avisos || []).includes("azar") && !(p.faites[k].avisos || []).includes("rapida")).map(mat);
+    return { n: faites.length, minutos: ms ? Math.max(1, Math.round(ms / 60000)) : 0, rapides: [...new Set(rapides)], azar: [...new Set(azar)] };
+  }
+  // La barre des missions : ✓ pour les faites, l'actuelle entourée, une manette entre deux, le drapeau d'arrivée au bout.
+  const MANETTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 4 4.5l-.6 3.6a2.3 2.3 0 0 1-4 1.1L14.6 15H9.4l-1.8 2.2a2.3 2.3 0 0 1-4-1.1L3 12.5A4 4 0 0 1 7 8z"/><path d="M7.5 11v3M6 12.5h3"/></svg>`;
+  const DRAPEAU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>`;
+  function htmlMissions(p, { actuelle = prochaine(p), sujets = false, jeuFait = false } = {}) {
+    const fini = toutFini(p);
+    const items = p.ids.map((k, i) => {
+      const { mat, sujet } = nomMission(k), faite = !!p.faites[k];
+      const cls = faite ? " faite" : k === actuelle ? " ici" : "";
+      const entre = i < p.ids.length - 1 ? `<span class="mi-jeu${(faite && (jeuFait || p.faites[p.ids[i + 1]])) ? " faite" : ""}" aria-hidden="true">${MANETTE}${sujets ? "<em>un juego</em>" : ""}</span>` : "";
+      return `<span class="mi${cls}"><span class="n">${faite ? "✓" : i + 1}</span><span class="t">${mat}${sujets && sujet ? `<small>${sujet}</small>` : ""}</span></span>${entre}`;
+    }).join("");
+    return `${items}<span class="mi-fin${fini ? " gagne" : ""}" aria-hidden="true">${DRAPEAU}${sujets ? "<em>¡Todo terminado!</em>" : ""}</span>`;
+  }
+
+  // Le résumé adulte, en HTML (fin de séance et accueil) : jamais une note.
+  function htmlResume(r) {
+    const vite = [
+      r.rapides.length ? `Muy rápido en ${r.rapides.join(" y ")}` : "",
+      r.azar.length ? `Respuestas al azar en ${r.azar.join(" y ")}` : "",
+    ].filter(Boolean);
+    return `<div class="adulte"><span class="ad-t">Para el adulto</span>
+      <span class="ad-l">Deberes hechos <b>${r.n}</b></span>
+      ${r.minutos ? `<span class="ad-l">Tiempo de trabajo <b>${r.minutos} min</b></span>` : ""}
+      ${vite.length ? `<span class="ad-vite"><span class="ad-pt"></span>${vite.join(". ")}: mirad juntos el cuaderno.</span>` : `<span class="ad-calme">✓ Hecho con calma</span>`}</div>`;
+  }
+
+  return { htmlResume, reglageMissions, planifier, plan, entrer, missionFaite, prochaine, toutFini, nomMission, resumeMissions, htmlMissions, DRAPEAU, MANETTE,
+    etatLecon, matiereDe, estMelange, etapesRevision, reconstruireRepaso, ICONE, nomEtape, semaine, deuxiemeSeance, matiere, jour, ecart, quand, choisir, leconDuJour, leconRepaso, puntos, rejouables, hechas, commencer, erreur, pause, terminer, recuperer, reprendre, etape, REPASO };
 })();
