@@ -625,7 +625,7 @@ const REPRISE = REGISTRAR && !PARAMS.has("despues") ? Deberes.reprendre(ID) : (D
 Sync.vider();
 Sync.synchroniserProgreso(); // les leçons faites sur les autres téléphones (elles comptent comme missions faites)
 // La mission de ce soir : le plan se fige quand elle commence (une sortie pendant la mission 2 reprend à la mission 2).
-if (REGISTRAR && !PARAMS.has("despues")) Deberes.entrer(ID);
+if (REGISTRAR && !PARAMS.has("despues")) Deberes.entrer(ID, { sola: PARAMS.has("sola") });
 barreMissions($("missions"), { actuelle: ID });
 // Le texte de retour d'une mini-partie avant la dernière étape : « y ¡misión hecha! » ou « y ¡todo terminado! ».
 { const p = Deberes.plan(); const J = Deberes.jourEtat(); const reste = p.ids.filter((k) => k !== ID && !p.faites[k]).length;

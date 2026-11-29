@@ -81,6 +81,25 @@
   .gate input.faux{animation:non .35s}
   @keyframes non{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
   .gate .gros{max-width:320px}
+  /* Ajustes et Elegir un deber : des volets plein écran, comme la séance */
+  .volet{position:fixed;inset:0;z-index:9;background:var(--page);background-image:radial-gradient(rgba(255,255,255,.06) 1.5px,transparent 1.6px);background-size:18px 18px;display:flex;flex-direction:column;padding:16px 18px 18px;overflow:hidden}
+  .volet[hidden]{display:none}
+  .volet .entete{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .volet .entete h2{flex:1;font-size:26px;font-weight:900;letter-spacing:-.02em}
+  .volet .retour{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--page-fonce);color:#fff;font:inherit;font-size:28px;font-weight:900;line-height:1;box-shadow:0 4px 0 var(--page-ombre)}
+  .volet .choix{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+  .volet .choix .gros{min-height:84px;font-size:25px}
+  .cerrado .engrenage svg,.cerrado .cad svg{width:17px;height:17px;display:block}
+  .catalogue{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-bottom:8px}
+  .catalogue .mat{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;margin:8px 0 4px}
+  .catalogue .mat i{width:12px;height:12px;border-radius:50%}
+  .catalogue .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .catalogue .tu{min-height:50px;border:0;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;text-align:left;font:inherit;font-weight:800;font-size:15px;line-height:1.15;color:#fff;box-shadow:0 3px 0 var(--page-ombre)}
+  .catalogue .tu small{font-size:12px;font-weight:800;margin-top:3px}
+  .catalogue .tu .ok{color:#9BF0B8}
+  .catalogue .tu .lista{color:#FFE07A}
+  .catalogue .tu .ctl{color:#FFC9A8}
+  .catalogue .tu.fr{background:#24489E}.catalogue .tu.en{background:#7A2F55}.catalogue .tu.ma{background:#6B5410}
   .gate-calc{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
   .gate-calc[hidden]{display:none}
   .gate-calc .gros{width:100%;min-height:68px;font-size:21px;padding:0 12px}
@@ -100,24 +119,34 @@
     <a class="gros" id="go">¡A la misión 1!</a>
     <a class="noche" id="noche" href="historias.html">🌙 Historia de esta noche</a>
     <div id="juegos"></div>
+    <button class="cerrado mayor" id="ouvrirAjustes"><span class="engrenage" aria-hidden="true"></span>Ajustes</button>
   </div>
 
   <a class="animales" href="album-animales.html"><b>Mis animales<small id="compte"></small></b><span class="derniers" id="derniers"></span></a>
 </main>
 
 <!-- Pour un adulte : ouvrir les jeux pour la journée (jour sans devoirs, week-end…). Un calcul que Dorian ne sait pas encore faire. -->
+<!-- Ajustes (29 nov. 2026, demande de Kevin) : choisir un devoir (sans calcul) ; le jeu de 10 minutes garde son calcul. -->
+<section class="volet" id="ajustes" hidden>
+  <div class="entete"><button class="retour" data-fermer="ajustes" aria-label="Volver">‹</button><h2>Ajustes</h2></div>
+  <div class="choix">
+    <button class="gros" id="ouvrirElegir">📚 Elegir un deber</button>
+    <button class="cerrado mayor" id="cerrado"><span class="cad" aria-hidden="true"></span>Un juego 10 minutos (para un mayor)</button>
+  </div>
+</section>
+<!-- Elegir un deber : tous ses devoirs, rangés par matière ; une tuile lance le devoir (une séance d'un seul devoir). -->
+<section class="volet" id="elegir" hidden>
+  <div class="entete"><button class="retour" data-fermer="elegir" aria-label="Volver">‹</button><h2>Elegir un deber</h2></div>
+  <div class="catalogue" id="catalogue"></div>
+</section>
+
 <section class="gate" id="gate" hidden>
   <h2>Para papá o mamá</h2>
   <div class="gate-calc" id="gateCalc">
-    <p>Para elegir los deberes de hoy o abrir un juego de 10 minutos, resuelve:</p>
+    <p>Para abrir un juego de 10 minutos, resuelve:</p>
     <span class="calc" id="calc"></span>
     <input id="rep" type="number" inputmode="numeric" autocomplete="off" aria-label="Resultado">
-    <button class="gros" id="valider">Seguir</button>
-  </div>
-  <!-- Le calcul est juste : deux choix (29 nov. 2026, demande de Kevin pour Blanca) -->
-  <div class="gate-calc" id="gateChoix" hidden>
-    <button class="gros" id="choisirDeberes">Elegir los deberes de hoy</button>
-    <button class="gros vert" id="ouvrir10">Un juego (10 minutos)</button>
+    <button class="gros" id="valider">Abrir 10 minutos</button>
   </div>
   <button class="gros clair" id="annuler">Cancelar</button>
 </section>
@@ -127,7 +156,7 @@
 <script src="maths.js?v=17"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=8"></script>
-<script src="deberes.js?v=11"></script>
+<script src="deberes.js?v=12"></script>
 <script>const NE_PAS_VERROUILLER = true;</script>
 <script src="pause-commun.js?v=7"></script>
 <script>
@@ -150,12 +179,46 @@
     const reste = resteDuPase();
     $("juegos").innerHTML = reste
       ? `<a class="gros vert jugar" href="juegos.html">¡A jugar!</a>`
-      : `<button class="cerrado mayor" id="cerrado">${CADENAS}Para un mayor</button>`;
-    if ($("cerrado")) $("cerrado").addEventListener("click", ouvrirGate);
+      : "";
+    $("juegos").hidden = !reste;
     clearTimeout(afficherJuegos.t);
     if (reste) afficherJuegos.t = setTimeout(afficherJuegos, reste + 500); // le pass finit : le bouton se referme tout seul
   }
   afficherJuegos();
+
+  // Ajustes et « Elegir un deber » (29 nov. 2026, demande de Kevin) : tous ses devoirs, rangés par matière ;
+  // une tuile lance le devoir tout de suite (seance.html?…&sola : une séance d'un seul devoir, puis l'accueil).
+  const ENGRENAGE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>`;
+  document.querySelector("#ouvrirAjustes .engrenage").innerHTML = ENGRENAGE;
+  document.querySelector("#cerrado .cad").innerHTML = CADENAS;
+  const MATS = [["fr", "Francés", "#7FA8FF"], ["en", "Inglés", "#FF8FB8"], ["ma", "Mates", "#F2B90F"]];
+  function catalogue() {
+    const hoy = Deberes.jour(), h = Deberes.hechas(), J = Deberes.jourEtat();
+    const temas = (Sync.ajustes() || {}).temas || {};
+    const enLista = new Set(J.liste.filter((x) => !x.fait).map((x) => x.id));
+    return MATS.map(([m, nom, couleur]) => {
+      const ids = Object.keys(LECONS).filter((k) => k !== Deberes.REPASO && Deberes.matiereDe(k) === m);
+      if (!ids.length) return "";
+      const unites = [...new Set(ids.map((k) => LECONS[k].unidad).filter(Boolean))];
+      const tuiles = ids.map((k) => {
+        const e = Deberes.etatLecon(temas[k], hoy);
+        const tag = h[k] === hoy ? `<small class="ok">✓ hecho hoy</small>`
+          : enLista.has(k) ? `<small class="lista">● en la lista</small>`
+          : e.examen && e.jours !== null && e.jours <= 7 ? `<small class="ctl">control ${Deberes.quand(e.examen, hoy)}</small>` : "";
+        return `<button class="tu ${m}" data-lecon="${k}">${echapper(Deberes.nomMission(k).sujet || LECONS[k].titre)}${tag}</button>`;
+      }).join("");
+      return `<div class="mat"><i style="background:${couleur}"></i>${nom}${unites.length === 1 ? " · " + echapper(unites[0]) : ""}</div><div class="tuiles">${tuiles}</div>`;
+    }).join("");
+  }
+  $("ouvrirAjustes").addEventListener("click", () => { $("ajustes").hidden = false; });
+  $("cerrado").addEventListener("click", ouvrirGate);
+  $("ouvrirElegir").addEventListener("click", () => { $("catalogue").innerHTML = catalogue(); $("elegir").hidden = false; $("catalogue").scrollTop = 0; });
+  document.querySelectorAll("[data-fermer]").forEach((b) => b.addEventListener("click", () => { $(b.dataset.fermer).hidden = true; }));
+  $("catalogue").addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-lecon]");
+    if (t) location.href = "seance.html?lecon=" + encodeURIComponent(t.dataset.lecon) + "&sola";
+  });
+
   function afficherNoche() {
     const d = new Date(), soir = d.getHours() * 60 + d.getMinutes() >= 19 * 60 + 30 || new URLSearchParams(location.search).has("noche");
     $("noche").classList.toggle("soir", soir);
@@ -172,18 +235,11 @@
   }
   function ouvrirGate() {
     dire("Este botón es para papá o mamá.");
-    nouveauCalcul(); $("gateCalc").hidden = false; $("gateChoix").hidden = true; $("gate").hidden = false;
+    nouveauCalcul(); $("gate").hidden = false;
   }
   $("annuler").addEventListener("click", () => { $("gate").hidden = true; });
-  $("ouvrir10").addEventListener("click", () => { ouvrirJuegosHoy(); $("gate").hidden = true; afficherJuegos(); });
-  // Les devoirs du jour se choisissent dans la carte de la page des parents (même réglage, parti dans le Sheet) ;
-  // le calcul vaut code pendant 10 minutes, dans cet onglet seulement.
-  $("choisirDeberes").addEventListener("click", () => {
-    try { sessionStorage.setItem("dorian.papas.solo", String(Date.now() + 10 * 60000)); } catch {}
-    location.href = "papas.html?solo=hoy";
-  });
   $("valider").addEventListener("click", () => {
-    if (+$("rep").value === attendu) { $("gateCalc").hidden = true; $("gateChoix").hidden = false; sonBien(); return; }
+    if (+$("rep").value === attendu) { ouvrirJuegosHoy(); $("gate").hidden = true; $("ajustes").hidden = true; afficherJuegos(); sonBien(); return; }
     $("rep").classList.remove("faux"); void $("rep").offsetWidth; $("rep").classList.add("faux");
     setTimeout(nouveauCalcul, 400);
   });

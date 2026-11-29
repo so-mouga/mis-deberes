@@ -470,9 +470,13 @@ const Deberes = (() => {
   }
   // Un devoir commence : s'il n'y a pas de séance en cours, la prochaine séance démarre (avec ce devoir en tête
   // s'il n'en faisait pas partie : une leçon ouverte depuis un lien).
-  function entrer(id) {
+  // sola : un devoir choisi dans « Elegir un deber » : une séance de ce seul devoir (coché dans la liste s'il y est).
+  function entrer(id, { sola = false } = {}) {
     const p = jourEtat();
-    if (enCours(p.seance)) {
+    if (sola) {
+      const i = p.liste.findIndex((x) => !x.fait && x.id === id);
+      if (!(p.seance && p.seance.ids.length === 1 && p.seance.ids[0] === id && !p.seance.faites[id])) p.seance = { ids: [id], li: [i >= 0 ? i : null], faites: {} };
+    } else if (enCours(p.seance)) {
       if (!p.seance.ids.includes(id)) { const i = p.seance.ids.findIndex((k) => !p.seance.faites[k]); p.seance.ids.splice(i, 1, id); p.seance.li.splice(i, 1, null); }
     } else {
       const s = seanceSuivante(p);
