@@ -98,8 +98,8 @@
     <div class="jour" id="misiones" aria-label="Deberes de hoy"></div>
     <div id="resume"></div>
     <a class="gros" id="go">¡A la misión 1!</a>
-    <div id="juegos"></div>
     <a class="noche" id="noche" href="historias.html">🌙 Historia de esta noche</a>
+    <div id="juegos"></div>
   </div>
 
   <a class="animales" href="album-animales.html"><b>Mis animales<small id="compte"></small></b><span class="derniers" id="derniers"></span></a>
@@ -150,7 +150,7 @@
     const reste = resteDuPase();
     $("juegos").innerHTML = reste
       ? `<a class="gros vert jugar" href="juegos.html">¡A jugar!</a>`
-      : `<button class="cerrado mayor" id="cerrado">${CADENAS}Un juego (para un mayor)</button>`;
+      : `<button class="cerrado mayor" id="cerrado">${CADENAS}Para un mayor</button>`;
     if ($("cerrado")) $("cerrado").addEventListener("click", ouvrirGate);
     clearTimeout(afficherJuegos.t);
     if (reste) afficherJuegos.t = setTimeout(afficherJuegos, reste + 500); // le pass finit : le bouton se referme tout seul
