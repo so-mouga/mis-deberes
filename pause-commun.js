@@ -23,28 +23,28 @@ if (MODE_PARTIE && window.parent !== window) {
   try { const P = window.parent; if (P.dire && P.audio) { CTX = P.audio(); window.dire = (...a) => P.dire(...a); } } catch {}
 }
 
-// ---- Le verrou (décidé avec Kevin le 25 nov. 2026) ----
-// Les jeux s'ouvrent à l'accueil une fois une séance finie aujourd'hui (sur ce téléphone ou un autre, via la progression),
-// ou si un adulte les a ouverts pour la journée (un calcul, sur l'accueil). Pendant la pause entre deux séances (?pausa=ID), toujours.
-const JEUX_OUVERTS_CLE = "dorian.juegos.abiertos"; // « AAAA-MM-JJ » : le jour où un adulte les a ouverts
-const aujourdhuiJeu = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-// Depuis le 29 nov. 2026 (BRIEF-misiones.md) : seulement quand toutes les missions du jour sont faites (« ¡Todo terminado! »),
-// pas dès la première. Sur ce téléphone, le plan de la soirée (« dorian.misiones ») le dit ; venant d'un autre téléphone,
-// on compte les leçons faites aujourd'hui (progression partagée) par rapport au réglage « Deberes por día » (2 par défaut).
-function juegosAbiertos() {
-  const hoy = aujourdhuiJeu();
+// ---- Le verrou (décidé avec Kevin le 29 nov. 2026, remplace celui du 25 nov.) ----
+// Chrome est en « durée illimitée » dans Family Link : les jeux de l'appli échappent à la limite de temps. Donc :
+//   - plus de jeu libre après les devoirs : les jeux n'existent qu'entre deux missions (dans la séance, cadre), automatiques ;
+//   - un adulte peut ouvrir UN pass de 10 min (un calcul, sur l'accueil), puis tout se referme.
+// Le pass est une heure de fin gardée sur le téléphone : recharger la page ne rajoute pas de temps.
+const PASE_CLE = "dorian.juegos.pase"; // { debut, fin } en ms
+const PASE_MS = 10 * 60000;
+function resteDuPase() {
   try {
-    if (localStorage.getItem(JEUX_OUVERTS_CLE) === hoy) return true;
-    const m = JSON.parse(localStorage.getItem("dorian.misiones"));
-    if (m && m.fecha === hoy && Array.isArray(m.ids) && m.ids.length && m.ids.every((k) => m.faites && m.faites[k])) return true;
-    const porDia = +((((JSON.parse(localStorage.getItem("dorian.ajustes")) || {}).pausa || {}).misiones || {}).porDia) || 2;
-    return Object.values(JSON.parse(localStorage.getItem("dorian.hechas")) || {}).filter((d) => d === hoy).length >= Math.min(3, Math.max(1, porDia));
-  } catch { return false; }
+    const p = JSON.parse(localStorage.getItem(PASE_CLE));
+    const reste = p && +p.fin ? +p.fin - Date.now() : 0;
+    return reste > 0 && reste <= PASE_MS ? reste : 0; // une heure de fin trop lointaine (horloge changée) ne compte pas
+  } catch { return 0; }
 }
-const ouvrirJuegosHoy = () => { try { localStorage.setItem(JEUX_OUVERTS_CLE, aujourdhuiJeu()); } catch {} };
-const EN_PAUSE = PARAMS_JEU.get("pausa"); // l'id de la leçon qu'on vient de finir, si on vient de la pause
-// Une page de jeu ouverte sans droit (adresse tapée, ancien onglet) ramène à l'accueil.
-if (typeof NE_PAS_VERROUILLER === "undefined" && !EN_PAUSE && !MODE_PARTIE && !TEST_RAPIDE && !juegosAbiertos()) location.replace("index.html");
+const juegosAbiertos = () => resteDuPase() > 0;
+const ouvrirJuegosHoy = () => { try { localStorage.setItem(PASE_CLE, JSON.stringify({ debut: Date.now(), fin: Date.now() + PASE_MS })); } catch {} };
+const EN_PAUSE = PARAMS_JEU.get("pausa"); // ancien lien de la grande pause : n'ouvre plus rien à lui seul
+// Le jeu entre deux missions : une partie ouverte par la séance, dans son cadre (pas une adresse tapée).
+const DANS_SEANCE = !!MODE_PARTIE && window.parent !== window && (() => { try { return /seance\.html$/.test(window.parent.location.pathname); } catch { return false; } })();
+const EN_LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname); // ?duree=N : seulement pour les tests en local
+// Une page de jeu ouverte sans droit (adresse tapée, ancien onglet, pass fini) ramène à l'accueil.
+if (typeof NE_PAS_VERROUILLER === "undefined" && !DANS_SEANCE && !(TEST_RAPIDE && EN_LOCAL) && !juegosAbiertos()) location.replace("index.html");
 
 // ---- Durée ----
 // La durée suit le réglage des parents (Sync.pausa(), espace parent) : pause de 5 min → 3 min de jeu, 10 min → 8 min.
@@ -54,6 +54,7 @@ const PARTIE_BONUS = PARAMS_JEU.has("bonus");
 function dureeDuJeu({ bonus = PARTIE_BONUS } = {}) {
   if (TEST_RAPIDE) return (+PARAMS_JEU.get("duree") || 180) * 1000;
   if (MODE_PARTIE) return DUREE_CIBLE;
+  if (juegosAbiertos()) return resteDuPase(); // le pass d'un adulte : un jeu jusqu'au bout des 10 min, jamais plus
   const reglage = typeof Sync !== "undefined" && Sync.pausa ? Sync.pausa() : { minutos: 5, libreEnBonus: false, maxMinutos: 15 };
   if (bonus && reglage.libreEnBonus) return reglage.maxMinutos * 60000;
   return (reglage.minutos >= 10 ? 8 : 3) * 60000; // le reste de la pause : défi physique + ballena
@@ -199,27 +200,35 @@ class Eclats {
 }
 
 // ---- Minuteur doux : une barre qui se vide (sans chiffres), « ¡Último minuto! » 30 s avant la fin ----
-// minuteurJeu({ barre, bandeau, annonce: "¡Último minuto! …", surFin }) → fonction pour l'arrêter
-function minuteurJeu({ barre, bandeau, annonce = "¡Último minuto! Casi es hora de seguir.", surFin, duree = DUREE_JEU }) {
+// ---- Langue de la voix des jeux (décidé avec Kevin le 29 nov. 2026) ----
+// Les jeux PARLENT en français pour qu'il entende du français en jouant. Le texte affiché reste tel quel.
+// Pour revenir à l'espagnol : LANGUE_JEUX = "es-ES". Dans un jeu : direJeu(…) ; versions françaises : annonceFr, dit.
+const LANGUE_JEUX = "fr-FR";
+const JEUX_EN_ESPAGNOL = LANGUE_JEUX.startsWith("es");
+const direJeu = (texte) => dire(texte, LANGUE_JEUX);
+
+// minuteurJeu({ barre, bandeau, annonce: "¡Último minuto! …", annonceFr: "Dernière minute ! …", surFin }) → fonction pour l'arrêter
+function minuteurJeu({ barre, bandeau, annonce = "¡Último minuto! Casi es hora de seguir.", annonceFr = "Dernière minute ! Bientôt l'heure de continuer.", surFin, duree = DUREE_JEU }) {
   const debut = Date.now(); let avise = false;
   const avant = Math.min(30000, duree * .25);
   const tic = setInterval(() => {
     const reste = Math.max(0, duree - (Date.now() - debut));
     barre.style.transform = `scaleX(${reste / duree})`;
-    if (!avise && reste <= avant) { avise = true; if (!MODE_PARTIE) { bandeau.hidden = false; dire(annonce); } } // pas de « ¡Último minuto! » dans une partie d'1 min
+    if (!avise && reste <= avant) { avise = true; if (!MODE_PARTIE) { bandeau.hidden = false; direJeu(JEUX_EN_ESPAGNOL ? annonce : annonceFr); } } // pas de « ¡Último minuto! » dans une partie d'1 min
     if (!reste) { clearInterval(tic); surFin(); }
   }, 250);
   return () => clearInterval(tic);
 }
 // Ancien nom, gardé pour ¡A casa! et Mi mundo
-const minuteurPause = ({ barre, bandeau, surFin }) => minuteurJeu({ barre, bandeau, surFin, annonce: "¡Último juego! Casi es hora de seguir." });
+const minuteurPause = ({ barre, bandeau, surFin }) => minuteurJeu({ barre, bandeau, surFin, annonce: "¡Último juego! Casi es hora de seguir.", annonceFr: "Dernier jeu ! Bientôt l'heure de continuer." });
 
 // ---- Fin : bravo, puis on respire avec la ballena, puis « ¡Seguimos! » ----
-function finDePause(conteneur, titre, phrase) {
-  if (MODE_PARTIE) return finPartie({ titre, phrase, conteneur });
+// dit : ce que dit la voix en français (« Bravo ! Tu as trouvé 12 trésors. »). Sans lui, la voix dit juste « Bravo ! ».
+function finDePause(conteneur, titre, phrase, { dit } = {}) {
+  if (MODE_PARTIE) return finPartie({ titre, phrase, conteneur, dit });
   conteneur.innerHTML = `<div class="centre"><h2>${titre}</h2><p>${phrase}</p></div>`;
   conteneur.hidden = false;
-  sonBien(); dire(titre.replace(/<[^>]+>/g, "") + " " + phrase + " Ahora, respira como una ballena.");
+  sonBien(); direJeu(JEUX_EN_ESPAGNOL ? titre.replace(/<[^>]+>/g, "") + " " + phrase + " Ahora, respira como una ballena." : (dit || "Bravo !") + " Maintenant, respire comme une baleine.");
   setTimeout(() => {
     conteneur.innerHTML = `<div class="centre"><div class="souffle" id="souffleFin">Inhala</div><h2>Respira como una ballena</h2><p>Coge mucho aire… y sopla despacio.</p></div>`;
     let dedans = true;
@@ -230,10 +239,12 @@ function finDePause(conteneur, titre, phrase) {
       // Depuis l'accueil : un autre jeu (le choix), ou l'accueil. Chaque partie s'arrête toujours seule.
       if (EN_PAUSE) {
         conteneur.innerHTML = `<div class="centre"><h2>¡Pausa terminada!</h2><p>Tu cerebro está listo.</p><a class="gros" href="seance.html?lecon=${encodeURIComponent(EN_PAUSE)}&despues">¡Seguimos!</a></div>`;
-        dire("¡Pausa terminada! ¿Seguimos?");
+        direJeu(JEUX_EN_ESPAGNOL ? "¡Pausa terminada! ¿Seguimos?" : "Pause terminée ! On continue ?");
       } else {
-        conteneur.innerHTML = `<div class="centre"><h2>¡Muy bien!</h2><p>Tu cerebro está listo.</p><a class="gros" href="juegos.html">Otro juego</a><a class="gros clair" href="index.html">Volver</a></div>`;
-        dire("¡Muy bien! ¿Otro juego, o volvemos?");
+        // « Otro juego » seulement s'il reste du temps sur le pass de l'adulte (au moins 1 min).
+        const encore = resteDuPase() > 60000;
+        conteneur.innerHTML = `<div class="centre"><h2>¡Muy bien!</h2><p>Tu cerebro está listo.</p>${encore ? `<a class="gros" href="juegos.html">Otro juego</a>` : ""}<a class="gros${encore ? " clair" : ""}" href="index.html">Volver</a></div>`;
+        direJeu(JEUX_EN_ESPAGNOL ? (encore ? "¡Muy bien! ¿Otro juego, o volvemos?" : "¡Muy bien! Se acabó el juego. Volvemos.") : (encore ? "Bravo ! Un autre jeu, ou on revient ?" : "Bravo ! Le jeu est fini. On revient."));
       }
     }, TEST_RAPIDE ? 4000 : 20000);
   }, 3500);
@@ -244,14 +255,14 @@ function finDePause(conteneur, titre, phrase) {
 // Dans la séance (iframe) : le message { type: "dorian:fin-partie", jeu, titre, phrase } part vers la page de la séance,
 // qui ferme le jeu et affiche le retour aux devoirs. Hors séance (test direct de l'adresse) : un écran bravo simple.
 let PARTIE_FINIE = false;
-function finPartie({ titre = "¡Muy bien!", phrase = "", conteneur } = {}) {
+function finPartie({ titre = "¡Muy bien!", phrase = "", conteneur, dit } = {}) {
   if (PARTIE_FINIE) return; PARTIE_FINIE = true;
   const jeu = location.pathname.split("/").pop().replace(/\.html$/, "");
   const texte = (t) => String(t || "").replace(/<[^>]+>/g, "");
-  if (window.parent !== window) { try { window.parent.postMessage({ type: "dorian:fin-partie", jeu, titre: texte(titre), phrase: texte(phrase) }, location.origin); } catch {} return; }
+  if (window.parent !== window) { try { window.parent.postMessage({ type: "dorian:fin-partie", jeu, titre: texte(titre), phrase: texte(phrase), dit: JEUX_EN_ESPAGNOL ? "" : (dit || "Bravo !"), langue: LANGUE_JEUX }, location.origin); } catch {} return; }
   const c = conteneur || document.getElementById("fin") || document.body.appendChild(Object.assign(document.createElement("section"), { className: "ecran-fin" }));
   c.innerHTML = `<div class="centre"><h2>${titre}</h2><p>${phrase}</p><a class="gros" href="${location.href}">Otra partida</a></div>`;
-  c.hidden = false; sonBien(); dire(texte(titre) + " " + texte(phrase));
+  c.hidden = false; sonBien(); direJeu(JEUX_EN_ESPAGNOL ? texte(titre) + " " + texte(phrase) : (dit || "Bravo !"));
 }
 // Filet : une partie qui n'a pas trouvé sa fin (jeu bloqué, onglet en veille…) se termine quand même.
 if (MODE_PARTIE && !TEST_RAPIDE) setTimeout(() => finPartie({ titre: "¡Muy bien!" }), 2 * DUREE_CIBLE + 10000);

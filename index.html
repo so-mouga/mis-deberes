@@ -68,6 +68,8 @@
   .centre .jugar{min-height:72px;font-size:28px}
   .cerrado{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:28px;border:3px dashed rgba(255,255,255,.3);color:var(--encre-douce);font-size:18px;font-weight:700;background:none;font-family:inherit;width:100%}
   .cerrado svg{width:22px;height:22px;flex:none}
+  .cerrado.mayor{min-height:40px;border-width:2px;font-size:15px;font-weight:600;opacity:.75;gap:8px}
+  .cerrado.mayor svg{width:17px;height:17px}
   .gate{position:fixed;inset:0;z-index:10;background:rgba(15,25,60,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
   .gate[hidden]{display:none}
   .gate h2{font-size:24px;font-weight:850}
@@ -101,10 +103,10 @@
 <!-- Pour un adulte : ouvrir les jeux pour la journée (jour sans devoirs, week-end…). Un calcul que Dorian ne sait pas encore faire. -->
 <section class="gate" id="gate" hidden>
   <h2>Para papá o mamá</h2>
-  <p>Los juegos se abren después de los deberes. Para abrirlos hoy, resuelve:</p>
+  <p>Para abrir un juego de 10 minutos (un día sin deberes, por ejemplo), resuelve:</p>
   <span class="calc" id="calc"></span>
   <input id="rep" type="number" inputmode="numeric" autocomplete="off" aria-label="Resultado">
-  <button class="gros" id="valider">Abrir los juegos hoy</button>
+  <button class="gros" id="valider">Abrir 10 minutos</button>
   <button class="gros clair" id="annuler">Cancelar</button>
 </section>
 
@@ -115,7 +117,7 @@
 <script src="sync.js?v=8"></script>
 <script src="deberes.js?v=9"></script>
 <script>const NE_PAS_VERROUILLER = true;</script>
-<script src="pause-commun.js?v=5"></script>
+<script src="pause-commun.js?v=7"></script>
 <script>
   // La séance du jour est choisie par deberes.js (réglages des parents, contrôles, Repaso) ; ?lecon=X l'impose.
   const DEMANDEE = new URLSearchParams(location.search).get("lecon");
@@ -129,19 +131,23 @@
   }
   afficherAnimaux();
 
-  // Les jeux : « ¡A jugar! » une fois la séance du jour finie (ou ouverts par un adulte), sinon un bouton fermé.
+  // Les jeux (29 nov. 2026) : plus de jeu libre après les devoirs (Chrome échappe à la limite de Family Link).
+  // Les jeux n'existent qu'entre deux missions. Un adulte peut ouvrir un pass de 10 min (le calcul) : « ¡A jugar! » pendant ce temps.
   const CADENAS = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
   function afficherJuegos() {
-    $("juegos").innerHTML = juegosAbiertos()
+    const reste = resteDuPase();
+    $("juegos").innerHTML = reste
       ? `<a class="gros vert jugar" href="juegos.html">¡A jugar!</a>`
-      : `<button class="cerrado" id="cerrado">${CADENAS}Juegos: después de los deberes</button>`;
+      : `<button class="cerrado mayor" id="cerrado">${CADENAS}Un juego (para un mayor)</button>`;
     if ($("cerrado")) $("cerrado").addEventListener("click", ouvrirGate);
+    clearTimeout(afficherJuegos.t);
+    if (reste) afficherJuegos.t = setTimeout(afficherJuegos, reste + 500); // le pass finit : le bouton se referme tout seul
   }
   afficherJuegos();
   function afficherNoche() {
     const d = new Date(), soir = d.getHours() * 60 + d.getMinutes() >= 19 * 60 + 30 || new URLSearchParams(location.search).has("noche");
     $("noche").classList.toggle("soir", soir);
-    if (soir && juegosAbiertos()) $("go").before($("noche")); // devoirs faits : l'histoire d'abord
+    if (soir && Deberes.toutFini(Deberes.plan())) $("go").before($("noche")); // devoirs faits : l'histoire d'abord
   }
   afficherNoche();
   let attendu;
@@ -152,7 +158,7 @@
     $("rep").value = "";
   }
   function ouvrirGate() {
-    dire("Los juegos se abren después de los deberes. ¡Primero, a los deberes!");
+    dire("Este botón es para papá o mamá.");
     nouveauCalcul(); $("gate").hidden = false;
   }
   $("annuler").addEventListener("click", () => { $("gate").hidden = true; });
@@ -213,7 +219,7 @@
       .then(() => { alert("¡Listo! Este móvil está conectado" + (H.get("nombre") ? ": " + H.get("nombre") : "") + ". Los cromos y los deberes de Dorian llegarán solos."); synchroniser(); })
       .catch((err) => alert("No se pudo conectar: " + err.message + ". Prueba otra vez con conexión."));
   } else synchroniser();
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { Sync.vider(); Sync.synchroniserProgreso(); } });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { Sync.vider(); Sync.synchroniserProgreso(); afficherJuegos(); } });
 
   // Brancher ce téléphone sur le Google Sheet : appui long (2 s) sur « ¡Hola, Dorian! ». Rien de visible pour Dorian.
   let appui;

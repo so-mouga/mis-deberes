@@ -44,7 +44,7 @@
 <script src="commun.js?v=11"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=7"></script>
-<script src="pause-commun.js?v=4"></script>
+<script src="pause-commun.js?v=7"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -61,19 +61,21 @@
   };
   const COUCHES = [
     { des: 0,  mat: "terre",   nom: null },
-    { des: 7,  mat: "pierre",  nom: "¡Piedra! Dos golpes" },
-    { des: 16, mat: "roche",   nom: "¡Roca mágica!" },
-    { des: 26, mat: "cristal", nom: "¡Cueva de cristales!" },
+    { des: 7,  mat: "pierre",  nom: "¡Piedra! Dos golpes", dit: "De la pierre ! Deux coups." },
+    { des: 16, mat: "roche",   nom: "¡Roca mágica!", dit: "La roche magique !" },
+    { des: 26, mat: "cristal", nom: "¡Cueva de cristales!", dit: "La grotte de cristal !" },
   ];
   const coucheDe = (r) => { const d = r - CIEL; let c = COUCHES[0]; for (const k of COUCHES) if (d >= k.des) c = k; return c; };
 
   // ---- Les trésors ----
   const GEMMES = ["#E0453F", "#3FB8E8", "#2E9E57", "#B05BE0", "#F08A1C"];
+  // la voix parle français (LANGUE_JEUX) : on en profite pour les couleurs et les nombres (contrôle du 3 déc.)
+  const COULEURS_FR = { "#E0453F": "rouge", "#3FB8E8": "bleue", "#2E9E57": "verte", "#B05BE0": "violette", "#F08A1C": "orange" };
   const FOSSILES = [
-    { t: "caracola", dit: "¡Un fósil de caracola!" },
-    { t: "hueso", dit: "¡Un hueso de dinosaurio!" },
-    { t: "pez", dit: "¡Un pez de piedra, de hace millones de años!" },
-    { t: "hoja", dit: "¡Una hoja fósil!" },
+    { t: "caracola", dit: "Un fossile de coquillage !" },
+    { t: "hueso", dit: "Un os de dinosaure !" },
+    { t: "pez", dit: "Un poisson de pierre, vieux de millions d'années !" },
+    { t: "hoja", dit: "Une feuille fossile !" },
   ];
   // Les œufs : ses animaux à lui s'il en a (avec image), sinon ceux qui ont une image
   // Le tiranosaurio ne sort pas d'un œuf : on le trouve en fossile, une fois par partie
@@ -159,7 +161,7 @@
       // Pas d'échec : le mineur rigole, et les blocs qu'on peut casser brillent
       mineur.rire = 1; bl.secoue = 1; note(500, 700, .12, .08, "triangle");
       montrerProches = 1;
-      if (Date.now() - dernierUy > 5000) { dernierUy = Date.now(); dire("¡Jiji! Ese está lejos. Pica al lado del agujero."); }
+      if (Date.now() - dernierUy > 5000) { dernierUy = Date.now(); direJeu("Hihi ! Celui-là est trop loin. Creuse à côté du trou."); }
       return;
     }
     const M = MAT[bl.mat];
@@ -207,12 +209,13 @@
     if (t.k === "trex") { trexVu = true; fossileTrex(x, y); return; }
     const v = { ...t, x, y, t: 0 };
     volants.push(v);
-    if (t.k === "gemme") sonGemme();
-    if (t.k === "pepite") { sonGemme(); if (Math.random() < .3) dire("¡Oro!"); }
-    if (t.k === "fosile") { sonBien(); dire(t.f.dit); }
+    if (t.k === "gemme") { sonGemme(); if (Math.random() < .25 && (tresors + 1) % 5) direJeu(`Une gemme ${COULEURS_FR[t.c] || "brillante"} !`); }
+    if (t.k === "pepite") { sonGemme(); if (Math.random() < .3 && (tresors + 1) % 5) direJeu("De l'or !"); }
+    if (t.k === "fosile") { sonBien(); direJeu(t.f.dit); }
   }
   function compter() {
     tresors++; $("nb").textContent = tresors;
+    if (tresors % 5 === 0) direJeu(`${tresors} trésors !`); // les nombres en français, tous les 5
     const tot = $("total"); tot.classList.remove("pop"); void tot.offsetWidth; tot.classList.add("pop");
   }
 
@@ -223,7 +226,7 @@
     const oeuf = { k: "oeufVu", x, y, t: 0, fixe: true, tremble: 0 };
     volants.push(oeuf);
     note(700, 900, .1, .1); setTimeout(() => note(800, 1000, .1, .1), 250); setTimeout(() => note(900, 1200, .1, .12), 500);
-    dire("¡Un huevo!");
+    direJeu("Un œuf !");
     setTimeout(() => {
       volants.splice(volants.indexOf(oeuf), 1);
       jaillir(x, y - camY, "#FFF6E0", 14, 1); jaillir(x, y - camY, "#F2B90F", 6, .7);
@@ -231,7 +234,7 @@
       trouves.push(a.n); compter();
       $("eclosImg").src = imgAnimal(a.n); $("eclosNom").textContent = a.es;
       $("eclos").hidden = false; enPause = true;
-      dire(`¡Es ${a.es}!`);
+      direJeu(`C'est ${a.fr} !`);
       clearTimeout(minuterieEclos); minuterieEclos = setTimeout(fermerEclos, 2600);
     }, 750);
   }
@@ -243,7 +246,7 @@
     trouves.push(18); compter();
     $("eclosImg").src = imgAnimal(18); $("eclosNom").textContent = "¡Fósil de tiranosaurio!";
     $("eclos").hidden = false; enPause = true;
-    dire("¡Un fósil de tiranosaurio! ¡El rey de los dinosaurios!");
+    direJeu("Un fossile de tyrannosaure ! Le roi des dinosaures !");
     clearTimeout(minuterieEclos); minuterieEclos = setTimeout(fermerEclos, 3200);
   }
   function fermerEclos() { clearTimeout(minuterieEclos); $("eclos").hidden = true; enPause = false; }
@@ -253,7 +256,7 @@
     const k = coucheDe(r);
     if (!k.nom || r - CIEL !== k.des) return;
     const el = $("couche"); el.textContent = k.nom; el.hidden = false;
-    dire(k.nom.replace("! ", "!. "));
+    direJeu(k.dit);
     clearTimeout(minuterieCouche); minuterieCouche = setTimeout(() => (el.hidden = true), 2500);
   }
 
@@ -422,7 +425,7 @@
   requestAnimationFrame(boucle);
 
   // ---- Minuteur : barre sans chiffres, « ¡Último minuto! » 30 s avant la fin ----
-  minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto! Busca un último tesoro.", surFin: () => terminer() });
+  minuteurJeu({ barre: $("barre"), bandeau: $("ultimo"), annonce: "¡Último minuto! Busca un último tesoro.", annonceFr: "Dernière minute ! Cherche un dernier trésor.", surFin: () => terminer() });
 
   function terminer() {
     fini = true; fermerEclos();
@@ -431,11 +434,13 @@
       ? `Has encontrado ${tresors} tesoros y ${animaux === 1 ? "un huevo" : animaux + " huevos"} de animales.`
       : `Has encontrado ${tresors} tesoros.`;
     if (trexVu) phrase += " ¡Y un tiranosaurio!";
-    finDePause($("fin"), "¡Qué gran minero!", phrase);
+    const oeufsFr = animaux ? (animaux === 1 ? " et un œuf" : ` et ${animaux} œufs`) : "";
+    const dit = `Quel super mineur ! Tu as trouvé ${tresors} ${tresors > 1 ? "trésors" : "trésor"}${oeufsFr}.` + (trexVu ? " Et un tyrannosaure !" : "");
+    finDePause($("fin"), "¡Qué gran minero!", phrase, { dit });
   }
 
   if (TEST_RAPIDE) window.minero = { get camY() { return camY; }, get taille() { return TAILLE; }, mineur, bloc }; // pour les tests (?duree=N)
-  dire("¡El pequeño minero! Toca los bloques para cavar. ¡Busca tesoros y huevos!");
+  direJeu("Le petit mineur ! Touche les blocs pour creuser. Cherche des trésors et des œufs !");
 })();
 </script>
 </body>

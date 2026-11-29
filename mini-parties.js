@@ -144,7 +144,8 @@ const MiniPartidas = (() => {
     // Le bravo du jeu, 2 s, puis le retour
     v.innerHTML = `<h2>${fin.titre || "¡Muy bien!"}</h2>${fin.phrase ? `<p>${fin.phrase}</p>` : ""}`;
     sonBien();
-    await Promise.race([dire((fin.titre || "¡Muy bien!") + " " + (fin.phrase || "")), attendre(2500)]);
+    // les jeux parlent français (LANGUE_JEUX, 29 nov.) : s'ils envoient leur bravo en français (dit), on le dit tel quel
+    await Promise.race([fin.dit ? dire(fin.dit, fin.langue || "fr-FR") : dire((fin.titre || "¡Muy bien!") + " " + (fin.phrase || "")), attendre(2500)]);
     return v;
   }
   const fermer = () => { const v = voile(); v.hidden = true; v.innerHTML = ""; v.classList.remove("retour"); };
