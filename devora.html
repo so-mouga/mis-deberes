@@ -308,7 +308,7 @@
     bulle(`¡Nivel ${heros.niveau + 1}!`, 2400, true);
     parle(IDEES.evolution(NOM), `${NOM_FR} a évolué !`);
     majBouton();
-    setTimeout(() => { if (!fini) { const t = IDEES.nouveauPouvoir(IDEES.pouvoirs[heros.niveau]); bulle(t, 2600, true); parle(t, IDEES_FR.nouveauPouvoir(IDEES_FR.pouvoirs[heros.niveau])); } }, 2600);
+    if (AVEC_POUVOIR) setTimeout(() => { if (!fini) { const t = IDEES.nouveauPouvoir(IDEES.pouvoirs[heros.niveau]); bulle(t, 2600, true); parle(t, IDEES_FR.nouveauPouvoir(IDEES_FR.pouvoirs[heros.niveau])); } }, 2600);
   }
 
   // ---- Manger ----
@@ -347,6 +347,9 @@
     '<svg viewBox="0 0 44 44"><path d="M22 3l9 14-9 24-9-24z" fill="#BFF4FF" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 17h18M22 3v38" stroke="#5CC9F2" stroke-width="2"/></svg>',
     '<svg viewBox="0 0 44 44"><path d="M5 30l4-18 8 9 5-13 5 13 8-9 4 18z" fill="#FFD34D" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 37c6-4 12 4 18 0s12 4 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
   ];
+  // 29 nov. 2026 : bouton retiré (Dorian tapait dessus sans arrêt). Le code reste : AVEC_POUVOIR = true le remet.
+  const AVEC_POUVOIR = false;
+  if (!AVEC_POUVOIR) $("pouvoir").hidden = true;
   let pouvoirCharge = 0, pouvoirBloque = 0, pouvoirPret = false, premierPret = true, torbellino = 0, ondes = [];
   function majBouton() {
     const b = $("pouvoir"); b.style.setProperty("--c", pouvoirCharge);
@@ -354,7 +357,7 @@
     if (b.dataset.niv !== String(heros.niveau)) { b.dataset.niv = heros.niveau; $("icone").innerHTML = ICONES_P[heros.niveau]; $("nomPouvoir").textContent = IDEES.pouvoirs[heros.niveau].replace(/[¡!]/g, ""); }
   }
   function chargerPouvoir(k) {
-    if (pouvoirPret || !k || tJeu < pouvoirBloque) return; // un petit temps de repos après chaque pouvoir
+    if (!AVEC_POUVOIR || pouvoirPret || !k || tJeu < pouvoirBloque) return; // un petit temps de repos après chaque pouvoir
     if (tour === 0 && tJeu < 5000) k *= .4; // la rafale de sardines du début ne le remplit pas d'un coup
     pouvoirCharge = Math.min(1, pouvoirCharge + k);
     if (pouvoirCharge >= 1) {
