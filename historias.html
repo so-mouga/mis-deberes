@@ -73,8 +73,8 @@
   .reglage{font-size:16px;color:var(--suave);text-decoration:underline;text-underline-offset:4px;padding:8px}
 
   /* Las palabras mágicas */
-  .magicas{display:flex;flex-direction:column;gap:12px}
-  .magica{display:flex;justify-content:center;align-items:baseline;min-height:62px;border-radius:20px;background:var(--noche-2);font-size:34px;font-weight:700;padding:6px 10px}
+  .magicas{display:flex;flex-direction:column;gap:10px}
+  .magica{display:flex;justify-content:center;align-items:baseline;min-height:56px;border-radius:20px;background:var(--noche-2);font-size:32px;font-weight:700;padding:4px 10px}
   .magica i{font-style:normal;color:var(--suave);font-weight:400;padding:0 6px}
   .magica u{text-decoration:none;color:var(--oro)}
   .magica.lue{outline:3px solid var(--noche-3)}
@@ -134,11 +134,11 @@
 <script src="commun.js?v=11"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=8"></script>
-<script src="historias.js?v=2"></script>
+<script src="historias.js?v=3"></script>
 <script>
-  // Test : ?prueba (pas d'attente au lendemain), ?capitulo=N (ouvre ce chapitre), ?reiniciar (efface la progression de ce téléphone).
+  // Test : ?prueba (pas d'attente au lendemain), ?historia=N (ouvre cette histoire), ?reiniciar (efface la progression de ce téléphone).
   const Q = new URLSearchParams(location.search);
-  const PRUEBA = Q.has("prueba") || Q.has("capitulo");
+  const PRUEBA = Q.has("prueba") || Q.has("historia") || Q.has("capitulo");
   if (Q.has("reiniciar")) { localStorage.removeItem(Historias.CLE); history.replaceState(null, "", location.pathname + (PRUEBA ? "?prueba" : "")); }
   const $ = (id) => document.getElementById(id);
   const vue = $("vue"), pied = $("pied");
@@ -181,10 +181,11 @@
   function fermerBulle() { $("bulle").hidden = true; motTouche?.classList.remove("touche"); motTouche = null; }
   vue.addEventListener("scroll", fermerBulle, { passive: true });
 
-  // ---- L'état du chapitre ----
+  // ---- L'état de l'histoire en cours ----
   let E = Historias.lire(), CAP = null, I = -1, PILE = [];
+  const EC = () => etatHistoire(E, CAP.id); // les choix de cette histoire (« camino » pour « h1.camino »), et la criatura
   const pasos = () => CAP.pasos;
-  const suivant = (i) => { for (let k = i + 1; k < pasos().length; k++) if (pasoActivo(pasos()[k], E)) return k; return -1; };
+  const suivant = (i) => { for (let k = i + 1; k < pasos().length; k++) if (pasoActivo(pasos()[k], EC())) return k; return -1; };
   function points() {
     // La barre du haut : magicas + chaque paso de la branche (les branches non choisies ont la même longueur).
     const actifs = [];
@@ -193,7 +194,7 @@
     pasos().forEach((p, idx) => {
       const g = groupe(p);
       if (!g) { actifs.push(idx); return; }
-      if (E.elecciones[g]) { if (pasoActivo(p, E)) actifs.push(idx); return; }
+      if (EC().elecciones[g]) { if (pasoActivo(p, EC())) actifs.push(idx); return; }
       const deja = actifs.some((j) => groupe(pasos()[j]) === g);
       if (!deja) actifs.push(idx);
     });
@@ -205,13 +206,13 @@
   function boutonsPied(html, attente = 900) { pied.innerHTML = html; pretA = Date.now() + attente; }
   pied.addEventListener("click", (ev) => { if (Date.now() < pretA) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
 
-  // ---- La couverture : le chapitre de ce soir, le carnet d'aventuras ----
+  // ---- La couverture : l'histoire de ce soir, le carnet d'aventuras ----
   function portada() {
     CAP = null; fermerBulle();
     $("puntos").innerHTML = "";
     const S = Historias.chapitreDuSoir(E, PRUEBA);
     const a = E.companero && ANIMAUX.find((x) => x.n === E.companero.n);
-    const carnet = HISTORIAS.capitulos.map((c) => `<p class="${E.leidos[c.n] ? "" : "pas"}">${E.leidos[c.n] ? CHECK : ROND}<span>${c.n}. ${E.leidos[c.n] ? c.titulo : "…"}</span></p>`).join("");
+    const carnet = HISTORIAS.capitulos.map((c) => `<p class="${E.leidos[c.id] ? "" : "pas"}">${E.leidos[c.id] ? CHECK : ROND}<span>${c.n}. ${E.leidos[c.id] ? c.titulo : "…"}</span></p>`).join("");
     vue.className = "vue portada";
     vue.innerHTML = `${LUNE}<h1>Las aventuras de Dorian<small>en el Mundo de Bloques</small></h1>
       ${a ? `<div class="compa"><img src="${imgAnimal(a)}" alt="" onerror="this.remove()"><span>Con ${a.es}</span></div>` : ""}
@@ -219,14 +220,14 @@
       <button class="reglage" id="solo">${leoSolo() ? "Leo solo: sí (la voz lee lo de mamá)" : "Leo con mamá"}</button>`;
     $("solo").onclick = () => { try { localStorage.setItem(CLE_SOLO, leoSolo() ? "0" : "1"); } catch {} portada(); };
     if (S.cap) {
-      const reprise = E.enCurso && E.enCurso.cap === S.cap.n && E.enCurso.paso >= 0;
-      boutonsPied(`<button class="boton" id="go">${LIVRE}${reprise ? "Seguir" : "Capítulo " + S.cap.n}</button>`);
+      const reprise = E.enCurso && E.enCurso.cap === S.cap.id && E.enCurso.paso >= 0;
+      boutonsPied(`<button class="boton" id="go">${LIVRE}${reprise ? "Seguir leyendo" : "¡A leer!"}</button>`);
       $("go").onclick = () => ouvrir(S.cap, reprise ? E.enCurso.paso : null);
     } else if (S.attendre) {
-      vue.insertAdjacentHTML("beforeend", `<p class="petit">El capítulo ${S.attendre.n} estará listo mañana.</p>`);
+      vue.insertAdjacentHTML("beforeend", `<p class="petit">Mañana, otra historia.</p>`);
       boutonsPied(`<a class="boton calme" href="index.html">Buenas noches, Dorian 🌙</a>`);
     } else {
-      vue.insertAdjacentHTML("beforeend", `<p class="petit">Pronto, más capítulos.</p>`);
+      vue.insertAdjacentHTML("beforeend", `<p class="petit">Pronto, más historias.</p>`);
       boutonsPied(`<a class="boton calme" href="index.html">Buenas noches, Dorian 🌙</a>`);
     }
   }
@@ -241,7 +242,7 @@
   function magicas() {
     I = -1; points();
     vue.className = "vue";
-    vue.innerHTML = `<h2 class="titre">Capítulo ${CAP.n}<br>${CAP.titulo}</h2>
+    vue.innerHTML = `<h2 class="titre">Historia ${CAP.n}<br>${CAP.titulo}</h2>
       <p class="petit">Las palabras mágicas de esta noche. Léelas una vez. Si tocas una, te la digo despacio.</p>
       <div class="magicas">${CAP.magicas.map((m, k) => `<button class="magica" data-k="${k}">${m.s.map((s) => genreSilaba(s) ? `<u>${s}</u>` : s).join("<i>-</i>")}</button>`).join("")}</div>`;
     vue.querySelectorAll(".magica").forEach((b) => b.onclick = () => { b.classList.add("lue"); dire(CAP.magicas[b.dataset.k].p, "es-ES", 0.55); });
@@ -265,20 +266,20 @@
   }
   function afficher() {
     fermerBulle(); points();
-    Historias.position(CAP.n, I); E = Historias.lire();
+    Historias.position(CAP.id, I); E = Historias.lire();
     vue.scrollTop = 0;
     const p = pasos()[I];
     if (p.t) return parrafo(p);
     PILE = []; // un choix ne se défait pas : on ne revient pas en arrière par-dessus
     if (p.tipo === "companero") return E.companero ? avancer() : companero(p);
-    if (p.tipo === "eleccion") return E.elecciones[p.id] ? avancer() : eleccion(p);
+    if (p.tipo === "eleccion") return EC().elecciones[p.id] ? avancer() : eleccion(p);
     if (p.tipo === "puerta") return puerta(p);
   }
 
   // ---- 2. Un paragraphe, avec son tour ----
   function parrafo(p) {
     const solo = leoSolo() && p.t === "M";
-    const txt = texteDuPaso(p, E);
+    const txt = texteDuPaso(p, EC());
     vue.className = "vue";
     vue.innerHTML = `<span class="turno ${p.t}">${p.t === "D" ? "Turno de Dorian" : solo ? ICONES.hautparleur + "Escucha" : "Turno de mamá"}</span>
       <p class="parrafo ${p.t}">${motsTouchables(txt)}</p>`;
@@ -317,12 +318,12 @@
     let choix = null;
     vue.className = "vue";
     vue.innerHTML = `<h2 class="titre">${motsTouchables(p.pregunta)}</h2>
-      <div class="opciones">${p.opciones.map((o) => `<button class="opcion" data-v="${o.v}">${motsTouchables(remplir(o.txt, E))}</button>`).join("")}</div>`;
+      <div class="opciones">${p.opciones.map((o) => `<button class="opcion" data-v="${o.v}">${motsTouchables(remplir(o.txt, EC()))}</button>`).join("")}</div>`;
     const marquer = (b) => { choix = b.dataset.v; vue.querySelectorAll(".opcion").forEach((x) => x.classList.toggle("elegida", x === b)); $("go").disabled = false; };
     vue.querySelectorAll(".opcion").forEach((b) => b.onclick = () => marquer(b));
     vue.querySelectorAll(".m").forEach((el) => el.onclick = (ev) => { ev.stopPropagation(); aider(el); const b = el.closest(".opcion"); if (b) marquer(b); });
     boutonsPied(`<button class="boton" id="go" disabled>¡Elijo esta!${FLECHE}</button>`);
-    $("go").onclick = () => { if (!choix) return; E = Historias.choisir(p.id, choix); avancer(); };
+    $("go").onclick = () => { if (!choix) return; E = Historias.choisir(CAP.id + "." + p.id, choix); avancer(); };
   }
 
   // ---- 5. La porte magique : le bon mot dans une paire piège. Se tromper la fait rire, c'est tout. ----
@@ -371,21 +372,21 @@
 
   // ---- 6. La fin : le carnet, puis Buenas noches ----
   function finChapitre() {
-    E = Historias.terminer(CAP.n);
+    E = Historias.terminer(CAP.id);
     fermerBulle();
     $("puntos").querySelectorAll("i").forEach((i) => { i.className = "hecho"; });
-    const suite = HISTORIAS.capitulos.find((c) => !E.leidos[c.n]);
+    const suite = HISTORIAS.capitulos.find((c) => !E.leidos[c.id]);
     vue.className = "vue noches";
     vue.innerHTML = `${LUNE}<h2>Buenas noches, Dorian 🌙</h2>
-      <p class="petit">El capítulo ${CAP.n} ya está en tu carnet de aventuras.${suite ? `<br>Mañana, el capítulo ${suite.n}.` : ""}</p>`;
+      <p class="petit">«${CAP.titulo}» ya está en tu carnet de aventuras.${suite ? "<br>Mañana, otra historia." : ""}</p>`;
     boutonsPied(`<a class="boton calme" href="index.html">Cerrar</a>`, 2500);
     CAP = null;
   }
 
   document.addEventListener("click", (ev) => { if (!ev.target.closest(".m")) fermerBulle(); });
 
-  // Un test peut ouvrir un chapitre précis : ?capitulo=2
-  const demande = HISTORIAS.capitulos.find((c) => c.n === +Q.get("capitulo"));
+  // Un test peut ouvrir une histoire précise : ?historia=2
+  const demande = HISTORIAS.capitulos.find((c) => c.n === +(Q.get("historia") || Q.get("capitulo")));
   if (demande) ouvrir(demande, null); else portada();
 
   // La progression arrive des autres téléphones (chez la grand-mère) dès que la page parent sait la fusionner.
