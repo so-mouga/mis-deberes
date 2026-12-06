@@ -284,8 +284,8 @@ function paveChiffres() {
 
 // ---- Étape « Serie » : n calculs en ligne ; il tape les dizaines puis les unités. Une erreur montre les palitos. ----
 async function serie(e) {
-  const n = e.n || 4;
-  for (let i = 0; i < n; i++) {
+  let n = e.n || 4;
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const c = calculSerie(e.genre);
     vider();
     const ligne = document.createElement("div"); ligne.className = "calcul";
@@ -352,16 +352,17 @@ async function signo(e) {
       if (b === bonne) { finie = true; g.reponse(true); b.classList.add("bonne"); sonBien(); await dire(ph.pourquoi); await attendre(300); fini(); }
       else { montrer(bonne); rate(e, "mates", "sumar/restar"); g.reponse(false, dire(ph.pourquoi)); }
     })));
+    if (rejouer()) liste.push(ph);
   }
 }
 
 // ---- Étape « Verifica » : ¿es verdad? Un calcul déjà fait, juste ou faux (faux de 1 ou de 10, comme les erreurs de cahier). ----
 async function verifica(e) {
-  const n = e.n || 4;
+  let n = e.n || 4;
   const vrais = melange(Array.from({ length: n }, (_, i) => i % 2 === 0));
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const c = calculSerie(e.genre || "deux");
-    const vrai = vrais[i];
+    const vrai = vrais[i] ?? Math.random() < .5;
     let montre = c.r;
     if (!vrai) { const ecarts = [10, -10, 1, -1].filter((x) => c.r + x >= 10 && c.r + x <= 99); montre = c.r + choisir(ecarts); }
     vider();
@@ -525,8 +526,8 @@ async function mCentena(e) {
 
 // ---- Étape « Cuenta » : compter les paquets et toucher le bon nombre ----
 async function mCuenta(e) {
-  const n = e.n || 3;
-  for (let i = 0; i < n; i++) {
+  let n = e.n || 3;
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const v = nombre3();
     vider();
     const [zone, boutons] = tuilesNombres(melange([v, ...parecidos(v, 2)]));
@@ -541,9 +542,9 @@ async function mCuenta(e) {
 
 // ---- Étape « CDU » : taper les centaines, les dizaines puis les unités d'un nombre ----
 async function mCdu(e) {
-  const n = e.n || 3;
+  let n = e.n || 3;
   const NOMS = ["centenas", "decenas", "unidades"], OU = ["La primera cifra", "La cifra del medio", "La última cifra"];
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const v = nombre3();
     const ch = cifras3(v);
     vider();
@@ -581,13 +582,13 @@ function pourquoiMayor(a, b) {
   return `${k ? `Las ${["centenas", "decenas"].slice(0, k).join(" y las ")} son iguales. ` : ""}Mira las ${nom}: ${Math.max(x[k], y[k])} es más que ${Math.min(x[k], y[k])}.`;
 }
 async function mMayor(e) {
-  const n = e.n || 4;
+  let n = e.n || 4;
   const sens = melange(Array.from({ length: n }, (_, i) => i % 2 === 0));
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const a = nombre3();
     const [c, d, u] = cifras3(a);
     const b = choisir([c * 100 + u * 10 + d, a + choisir([10, -10, 20, -20]), (c === 5 ? c - 1 : c + 1) * 100 + d * 10 + u].filter((x) => x !== a && x >= 100 && x <= 999));
-    const mayor = sens[i], bon = mayor ? Math.max(a, b) : Math.min(a, b);
+    const mayor = sens[i] ?? Math.random() < .5, bon = mayor ? Math.max(a, b) : Math.min(a, b);
     vider();
     const [zone, boutons] = tuilesNombres(melange([a, b]), "grille2 duo");
     const q = mayor ? "¿Cuál es mayor?" : "¿Cuál es menor?";
@@ -617,10 +618,10 @@ function formesDe(n) {
   return { justes, fausses };
 }
 async function mMismo(e) {
-  const n = e.n || 4;
+  let n = e.n || 4;
   const vrais = melange(Array.from({ length: n }, (_, i) => i % 2 === 0));
-  for (let i = 0; i < n; i++) {
-    const v = nombre3(), vrai = vrais[i];
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
+    const v = nombre3(), vrai = vrais[i] ?? Math.random() < .5;
     const f = choisir(formesDe(v)[vrai ? "justes" : "fausses"]);
     vider();
     const boutons = nouv("div", "boutons");
@@ -645,8 +646,8 @@ async function mMismo(e) {
 
 // ---- Étape « Oye » : la voix dit un nombre en lettres, il touche le bon ----
 async function mOye(e) {
-  const n = e.n || 4;
-  for (let i = 0; i < n; i++) {
+  let n = e.n || 4;
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const v = nombre3();
     vider();
     const otra = bouton("Otra vez", "clair"); otra.insertAdjacentHTML("afterbegin", ICONES.hautparleur); otra.classList.add("otra");
@@ -680,8 +681,8 @@ function calculTabla() {
   }
 }
 async function mTabla(e) {
-  const n = e.n || 4;
-  for (let i = 0; i < n; i++) {
+  let n = e.n || 4;
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const c = calculTabla(), plus = c.op === "+", pas = plus ? c.a + 10 : c.a - 10, k = 10 - c.b;
     const regle = `${plus ? "Baja" : "Sube"} una casilla y ${plus ? "retrocede" : "avanza"} ${k === 2 ? "dos" : "una"}`;
     const debut = Math.min(61, Math.max(1, Math.floor((Math.min(c.a, c.r) - 1) / 10) * 10 + 1 - (Math.max(c.a, c.r) > 70 ? 10 : 0)));
@@ -715,8 +716,8 @@ async function mTabla(e) {
 
 // ---- Étape « Operacion » : ¿qué hay que hacer? De 63 à 55, c'est − 8 (Ficha 5, ejercicio 2) ----
 async function mOperacion(e) {
-  const n = e.n || 4;
-  for (let i = 0; i < n; i++) {
+  let n = e.n || 4;
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     const plus = Math.random() < .5, b = choisir([8, 9]), a = plus ? hasard(21, 89 - b) : hasard(21 + b, 95), r = plus ? a + b : a - b;
     const s = (p, x) => `${p ? "+" : "−"} ${x}`;
     const bonneT = s(plus, b), options = melange([bonneT, s(!plus, b), s(plus, b === 8 ? 9 : 8)]);
@@ -736,8 +737,8 @@ async function mOperacion(e) {
 
 // ---- Étape « Cien » : ¿cuánto falta para 100? D'abord jusqu'à la dizaine, puis jusqu'à 100 (Ficha 6) ----
 async function mCien(e) {
-  const n = e.n || 3;
-  for (let i = 0; i < n; i++) {
+  let n = e.n || 3;
+  for (let i = 0; i < n; n += rejouer() ? 1 : 0, i++) { // une question ratée revient (moteur.js, « Rejeu »)
     let a; do a = hasard(11, 89); while (a % 10 === 0);
     const x = 10 - (a % 10), dz = a + x, y = 100 - dz, tot = 100 - a;
     vider();
@@ -793,6 +794,7 @@ async function mClasifica(e) {
       if (b === bonne) { finie = true; g.reponse(true); b.classList.remove("clair"); b.classList.add("vert"); sonBien(); await dire(it.pourquoi); await attendre(400); fini(); }
       else { montrer(bonne); rate(e, "mates", e.clave || "clasificar"); g.reponse(false, dire(it.pourquoi)); }
     })));
+    if (rejouer()) liste.push(it);
   }
 }
 
@@ -804,12 +806,13 @@ const FORMES = {
   nube: "M26 62a14 14 0 0 1 0-28 18 18 0 0 1 32-12 16 16 0 0 1 20 14 13 13 0 0 1-2 26z",
 };
 async function mInterior(e) {
-  for (const [i, q] of e.questions.entries()) {
+  const file = [...e.questions];
+  for (const [i, q] of file.entries()) {
     vider();
     const coul = choisir(["#E0453F", "#2457C9", "#8A4FC9", "#2E9E57"]);
     const zone = nouv("div", "dessin interieur", `<svg viewBox="0 0 100 80"><rect class="ext" x="0" y="0" width="100" height="80" rx="8" fill="#fff"/><path class="int" d="${FORMES[q.forme]}" fill="#fff" stroke="${coul}" stroke-width="5" stroke-linejoin="round"/></svg>`);
     const note = nouv("p", "note", "El interior está dentro de la línea cerrada. Fuera está el exterior.");
-    scene.append(pointsSerie(e.questions.length, i), zone, note);
+    scene.append(pointsSerie(file.length, i), zone, note);
     const ext = zone.querySelector(".ext"), int = zone.querySelector(".int");
     const cible = q.cible === "exterior" ? ext : int;
     const texte = q.cible === "exterior" ? "Toca el exterior" : "Toca el interior";
@@ -829,6 +832,7 @@ async function mInterior(e) {
         g.reponse(false, dire(q.cible === "exterior" ? "Eso está dentro: es el interior. El exterior está fuera." : "Eso está fuera: es el exterior. El interior está dentro."));
       }
     })));
+    if (rejouer()) file.push(q);
   }
 }
 

@@ -56,13 +56,19 @@ function montrer(bonne) {
 // Les réponses ne réagissent qu'une fois la voix finie (léger état « attente ») ; après une erreur, environ 1,5 s
 // de calme pendant que la voix redit la bonne réponse. Cliquer au hasard ne fait donc plus gagner de temps.
 // On compte les erreurs très rapides (moins d'1 s) : drapeau « respuestas al azar » dans le suivi parent.
-const Rythme = { reponses: 0, hasard: 0 };
+const Rythme = { reponses: 0, hasard: 0, questions: 0, fautives: 0 };
+// 6 déc. 2026 : appuyer partout ne fait plus avancer. Une question ratée revient plus tard dans l'étape
+// (2 fois au plus par étape, avec d'autres nombres en maths), et le calme s'allonge à chaque erreur
+// sur la même question (1,5 s, 3 s, 5 s). Le suivi parent reçoit « juste du premier coup : x/y ».
+const Rejeu = { reste: 0, rate: false };
+function rejouer() { const r = Rejeu.rate; Rejeu.rate = false; if (r && Rejeu.reste > 0) { Rejeu.reste--; return true; } return false; }
 // « Ritmo tranquilo » (page parents, ou ?tranquilo pour tester) : toutes les attentes sont plus longues.
 const TRANQUILO = PARAMS_T().has("tranquilo") || !!(typeof Sync !== "undefined" && Sync.pausa().tranquilo);
 function PARAMS_T() { return new URLSearchParams(location.search); }
 const LENT = TRANQUILO ? 1.7 : 1;
 function garde(elements) {
-  let ouvert = false, calme = false, depuis = 0;
+  let ouvert = false, calme = false, depuis = 0, erreurs = 0;
+  Rythme.questions++; Rejeu.rate = false;
   const marquer = (on) => elements.forEach((el) => el.classList.toggle("attente", on));
   marquer(true);
   return {
@@ -75,8 +81,11 @@ function garde(elements) {
       Rythme.reponses++;
       if (juste) return;
       if (Date.now() - depuis < 1000) Rythme.hasard++;
+      erreurs++; if (erreurs === 1) Rythme.fautives++;
+      Rejeu.rate = true;
       calme = true; marquer(true);
-      await Promise.race([Promise.all([Promise.resolve(voix), attendre(1500 * LENT)]), attendre(4000 * LENT)]);
+      const pause = [1500, 3000, 5000][Math.min(erreurs, 3) - 1] * LENT;
+      await Promise.race([Promise.all([Promise.resolve(voix), attendre(pause)]), attendre(pause + 2500 * LENT)]);
       calme = false; depuis = Date.now(); if (ouvert) marquer(false);
     },
   };
@@ -147,7 +156,8 @@ function distracteurs(cible, items, proches) {
 }
 async function toca(e) {
   let simplifier = false;
-  for (const [rang, cible] of melange(e.cibles || e.items).slice(0, e.n || 4).entries()) {
+  const file = melange(e.cibles || e.items).slice(0, e.n || 4);
+  for (const [rang, cible] of file.entries()) {
     vider();
     const grille = document.createElement("div"); grille.className = "grille";
     let options = melange([cible, ...distracteurs(cible, e.items, e.proches)]);
@@ -173,6 +183,7 @@ async function toca(e) {
       }
     })));
     simplifier = erreurs >= 2;
+    if (rejouer()) file.push(cible);
   }
 }
 
@@ -198,7 +209,8 @@ async function demo(cible) {
 
 // ---------- Elige (question classique, ou le train des mois) ----------
 async function elige(e) {
-  for (const q of e.questions) {
+  const file = [...e.questions];
+  for (const q of file) {
     vider();
     if (q.wagons) {
       const tren = document.createElement("div"); tren.className = "tren";
@@ -230,12 +242,14 @@ async function elige(e) {
         await parle(q.bonne); await attendre(400); fini();
       } else { montrer(bonne); rate(e, "mot", q.bonne); g.reponse(false, parle(q.bonne)); }
     })));
+    if (rejouer()) file.push(q);
   }
 }
 
 // ---------- ¿Verdad o mentira? (Where's mum?) ----------
 async function vrai(e) {
-  for (const q of e.questions) {
+  const file = [...e.questions];
+  for (const q of file) {
     vider();
     const img = cromo({ casa: q.casa }, { nom: false }); img.classList.add("image");
     const qt = document.createElement("p"); qt.className = "question"; qt.textContent = q.phrase;
@@ -260,6 +274,7 @@ async function vrai(e) {
         g.reponse(false, direSuite([["Mira bien dónde está mamá.", "es-ES"], [q.vrai ? q.phrase : q.correction, LANGUE, .8]]));
       }
     })));
+    if (rejouer()) file.push(q);
   }
 }
 
@@ -269,7 +284,8 @@ async function vrai(e) {
 const LETTRES_INTRUS = "aeiourstnlcdmpv";
 async function letras(e) {
   let rangL = 0;
-  for (const m of e.mots) {
+  const file = [...e.mots];
+  for (const m of file) {
     vider();
     const img = cromo(m.item, { nom: false }); img.classList.add("petit");
     if (/[ -]/.test(m.trous)) img.classList.add("mini"); // mot composé (sur 2 lignes) : dessin plus petit pour tout faire tenir
@@ -317,6 +333,7 @@ async function letras(e) {
         g.reponse(false, parle(m.voz || m.mot, .6));
       }
     })));
+    if (rejouer()) file.push(m);
   }
 }
 // ---------- Con un mayor ----------
@@ -434,6 +451,7 @@ async function fin() {
   const avisos = [];
   if (base < 3 * 60 * 1000 && L.etapes.length >= 4) avisos.push("rapida");
   if (Rythme.reponses >= 4 && Rythme.hasard * 2 > Rythme.reponses) avisos.push("azar");
+  if (Rythme.questions) avisos.push(`primer:${Rythme.questions - Rythme.fautives}/${Rythme.questions}`);
   const suite = REGISTRAR ? Deberes.terminer({ avisos, trabajo: Travail.ms() }) : suiteDemo();
   if (suite) return entreMissions(suite);
   // La séance est finie : la grande fête la première fois que toute la liste du jour est faite, sinon une fin simple.
@@ -551,6 +569,7 @@ async function revision() {
     const e = file[k % file.length];
     LANGUE = (LECONS[e.origen] || L).langue;
     if (k > 0 && k % 2 === 0) await dire("¡Un poco más y llega la pausa!");
+    Rejeu.reste = 2; Rejeu.rate = false;
     await FAIRE[e.type](e);
   }
   LANGUE = L.langue;
@@ -659,6 +678,7 @@ if (DEMO) { if (!VOZ) window.dire = async () => {}; demoFaite = true; if (PARAMS
     cases.forEach((c, j) => { c.classList.toggle("faite", j < i); c.classList.toggle("ici", j === i); });
     if (e.type === "fin") { Sortie.libre = true; if (Sortie.piege) history.back(); await fin(); continue; }
     if (REGISTRAR) Deberes.etape(i);
+    Rejeu.reste = 2; Rejeu.rate = false;
     await FAIRE[e.type](e);
     if (REGISTRAR) Deberes.etape(i + 1); // étape finie : s'il sort pendant la mini-partie, on reprend à la suivante
     // Mode mini-parties : après chaque bloc de 2 ou 3 étapes, une partie courte (le temps de jeu ne compte pas comme travail).

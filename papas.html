@@ -292,7 +292,7 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
 </div>
 
 <script src="lecons.js?v=14"></script>
-<script src="maths.js?v=18"></script>
+<script src="maths.js?v=19"></script>
 <script src="sync.js?v=8"></script>
 <script src="deberes.js?v=13"></script>
 <script>
@@ -328,7 +328,7 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
       examenAide: (d) => `Examen ${d} : les 3 jours avant, cette matière passe en priorité. Le lendemain, tout est décoché.`,
       sait: "✓ il le sait", revoir: "à revoir", pasFaite: "pas encore faite", melange: "les 2 derniers jours", toutCocher: "Tout cocher", rienCocher: "Tout décocher",
       seancesDu: (d) => `Séances du ${d}`, seancesSem: "Séances de la semaine", aucune: "Rien ce jour-là.", aucuneSem: "Aucune séance cette semaine.",
-      aRevoir: "À revoir :", sansFaute: "Sans erreur.", nonFinie: "pas finie", rapida: "très rapide", azar: "au hasard", regalo: "Partie offerte",
+      aRevoir: "À revoir :", sansFaute: "Sans erreur.", nonFinie: "pas finie", rapida: "très rapide", azar: "au hasard", primer: "Du premier coup :", regalo: "Partie offerte",
       min: "min", pauses: (n) => (n ? `${n} pause${n > 1 ? "s" : ""}` : "sans pause"),
       synchro: "Une séance faite sans internet arrive quand le téléphone se reconnecte. Dernière connexion :", aucunTel: "Aucun téléphone ne s'est encore connecté.",
       coince: "Ce qui coince le plus (2 semaines)", rienCoince: "Rien ces deux dernières semaines.",
@@ -379,7 +379,7 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
       examenAide: (d) => `Examen ${d}: los 3 días antes, esta asignatura va primero. Al día siguiente, se desmarca todo.`,
       sait: "✓ lo sabe", revoir: "por repasar", pasFaite: "todavía no hecha", melange: "los 2 últimos días", toutCocher: "Marcar todo", rienCocher: "Desmarcar todo",
       seancesDu: (d) => `Sesiones del ${d}`, seancesSem: "Sesiones de la semana", aucune: "Nada ese día.", aucuneSem: "Ninguna sesión esta semana.",
-      aRevoir: "Por repasar:", sansFaute: "Sin fallos.", nonFinie: "sin terminar", rapida: "muy rápida", azar: "al azar", regalo: "Partida regalada",
+      aRevoir: "Por repasar:", sansFaute: "Sin fallos.", nonFinie: "sin terminar", rapida: "muy rápida", azar: "al azar", primer: "A la primera:", regalo: "Partida regalada",
       min: "min", pauses: (n) => (n ? `${n} ${n > 1 ? "pausas" : "pausa"}` : "sin pausas"),
       synchro: "Una sesión hecha sin internet llega cuando el móvil se vuelve a conectar. Última conexión:", aucunTel: "Ningún móvil se ha conectado todavía.",
       coince: "Lo que más le cuesta (2 semanas)", rienCoince: "Nada en estas dos semanas.",
@@ -676,10 +676,12 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
   function seance(s) {
     if (s.regalo) return `<div class="seance regalo"><div class="h"><span>${date(Deberes.jour(new Date(s.inicio)))} · ${heure(s.inicio)}</span></div><div class="t">${t("regalo")}</div></div>`;
     const titre = s.leccion === REPASO ? s.titulo : LECONS[s.leccion] ? titreComplet(s.leccion) : s.titulo || s.leccion;
-    const tags = [s.terminada ? "" : t("nonFinie"), ...(s.avisos || []).map((a) => t(a))].filter(Boolean).map((x) => `<span class="tag">${echap(x)}</span>`).join("");
+    // « primer:9/16 » (6 déc. 2026) : questions justes du premier coup, sur toutes les questions de la séance.
+    const primer = (s.avisos || []).find((a) => /^primer:/.test(a));
+    const tags = [s.terminada ? "" : t("nonFinie"), ...(s.avisos || []).filter((a) => !/^primer:/.test(a)).map((a) => t(a))].filter(Boolean).map((x) => `<span class="tag">${echap(x)}</span>`).join("");
     const fallos = s.fallos.length ? `${t("aRevoir")} <b>${s.fallos.map((f) => echap(etiquetteFallo(f)) + (f.n > 1 ? ` ×${f.n}` : "")).join(", ")}</b>` : t("sansFaute");
     return `<div class="seance"><div class="h"><span>${date(s.fecha)} · ${heure(s.inicio)}</span><span>${s.minutos} ${t("min")} · ${t("pauses", s.pausas)}</span></div>
-      <div class="t">${echap(titre)}${tags}</div><div class="r">${fallos}</div>${s.aparato ? `<div class="a">${echap(s.aparato)}</div>` : ""}</div>`;
+      <div class="t">${echap(titre)}${tags}</div><div class="r">${fallos}</div>${primer ? `<div class="r">${t("primer")} <b>${echap(primer.slice(7).replace("/", " / "))}</b></div>` : ""}${s.aparato ? `<div class="a">${echap(s.aparato)}</div>` : ""}</div>`;
   }
   function pageSemaine() {
     const lundi = plus(lundiDe(hoy()), decalage * 7);
