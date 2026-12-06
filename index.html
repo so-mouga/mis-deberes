@@ -157,7 +157,7 @@
 <script src="maths.js?v=18"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=8"></script>
-<script src="deberes.js?v=12"></script>
+<script src="deberes.js?v=13"></script>
 <script>const NE_PAS_VERROUILLER = true;</script>
 <script src="pause-commun.js?v=7"></script>
 <script>
@@ -256,6 +256,7 @@
     return `<div class="jf${cls}"><span class="n">${n}</span><span>${mat}${s}</span></div>`;
   };
   function afficher() {
+    Deberes.oublierAuto();
     J = Deberes.jourEtat();
     SE = Deberes.seanceSuivante(J);
     const liste = J.liste, faits = liste.filter((x) => x.fait).length, enCours = SE.ids.some((k) => SE.faites[k]);

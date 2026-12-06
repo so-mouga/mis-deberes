@@ -462,6 +462,14 @@ const Deberes = (() => {
     const ids = autoChoix(n, { ajustes: Sync.ajustes(), h, hoy: p.fecha, pts: puntos(), repaso: LECONS[REPASO] || null, compte });
     return { ids: ids.length ? ids : [leconDuJour().id], li: ids.map(() => null), faites: {}, auto: true };
   }
+  // 6 déc. 2026 (à l'accueil seulement) : une séance choisie automatiquement, parce que la liste du jour était vide,
+  // et quittée sans aucun devoir fini, ne passe plus devant la liste que les parents ont faite depuis.
+  function oublierAuto() {
+    const p = jourEtat(), s = p.seance;
+    if (s && s.ids.length && s.li.every((x) => x === null) && !Object.keys(s.faites || {}).length && p.liste.some((x) => !x.fait)) {
+      p.seance = null; ecrire(CLE_MISIONES, p);
+    }
+  }
   // Ce que la séance affiche (barre en haut, écrans entre deux devoirs) : la séance commencée, sinon la prochaine.
   function plan() {
     const p = jourEtat();
@@ -565,6 +573,6 @@ const Deberes = (() => {
   }
 
   return { htmlResume, reglageMissions, planifier, plan, entrer, missionFaite, prochaine, toutFini,
-    jourEtat, listeDuJour, itemsDuJour, seanceSuivante, finSeance, listeFinie, resumeJour, nomMission, resumeMissions, htmlMissions, DRAPEAU, MANETTE,
+    jourEtat, oublierAuto, listeDuJour, itemsDuJour, seanceSuivante, finSeance, listeFinie, resumeJour, nomMission, resumeMissions, htmlMissions, DRAPEAU, MANETTE,
     etatLecon, matiereDe, estMelange, etapesRevision, reconstruireRepaso, ICONE, nomEtape, semaine, deuxiemeSeance, matiere, jour, ecart, quand, choisir, leconDuJour, leconRepaso, puntos, rejouables, hechas, commencer, erreur, pause, terminer, recuperer, reprendre, etape, REPASO };
 })();
