@@ -83,6 +83,25 @@ for (const [nom, c] of Object.entries(COULEURS_FR)) {
   DESSINS["c-" + nom] = `<svg viewBox="0 0 100 80"><g fill="${c}" ${D}><path d="M50 10c9 0 11 9 19 8s15 6 12 14-1 9 3 15-4 15-12 13-9 7-15 10-15 1-18-5-13-5-16-12 2-12-2-19 7-12 14-13 6-11 15-11z"/><circle cx="85" cy="14" r="5"/><circle cx="15" cy="68" r="6"/><circle cx="88" cy="70" r="4"/></g></svg>`;
 }
 
+// Lignes et objets ronds (Geometría, Ficha 1 : tipos de líneas, circunferencia y círculo), 6 déc. 2026.
+const LIG = (c) => `fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"`;
+Object.assign(DESSINS, {
+  "l-recta": `<svg viewBox="0 0 100 80"><path d="M14 66 86 14" ${LIG("#2457C9")}/></svg>`,
+  "l-curva": `<svg viewBox="0 0 100 80"><path d="M10 50c14-34 26-34 40 0s26 34 40 0" ${LIG("#3F9BE0")}/></svg>`,
+  "l-curva-cerrada": `<svg viewBox="0 0 100 80"><path d="M50 10c26 0 38 14 36 30s-18 30-36 30S12 58 14 40 24 10 50 10z" ${LIG("#2E9E57")}/></svg>`,
+  "l-espiral": `<svg viewBox="0 0 100 80"><path d="M50 40c0-6 10-6 10 0 0 10-20 10-20 0 0-16 30-16 30 0 0 22-40 22-40 0" ${LIG("#3F9BE0")}/></svg>`,
+  "l-poli": `<svg viewBox="0 0 100 80"><path d="M12 64 30 18 50 64 70 18 88 64" ${LIG("#E0453F")}/></svg>`,
+  "l-zeta": `<svg viewBox="0 0 100 80"><path d="M18 14h64L18 66h64" ${LIG("#F08A1C")}/></svg>`,
+  "l-poli-cerrada": `<svg viewBox="0 0 100 80"><path d="M50 10 88 68H12z" ${LIG("#8A4FC9")}/></svg>`,
+  "l-gota": `<svg viewBox="0 0 100 80"><path d="M50 6c10 20 22 32 22 46a22 22 0 0 1-44 0c0-14 12-26 22-46z" ${LIG("#F2B90F")}/></svg>`,
+  "l-ele": `<svg viewBox="0 0 100 80"><path d="M16 10h42v26h28v36H16z" ${LIG("#E0453F")}/></svg>`,
+  "o-anillo": `<svg viewBox="0 0 100 80"><ellipse cx="50" cy="46" rx="30" ry="22" fill="none" stroke="#E8B04A" stroke-width="9"/><ellipse cx="50" cy="46" rx="34.5" ry="26.5" fill="none" stroke="#1E2A44" stroke-width="2"/><ellipse cx="50" cy="46" rx="25.5" ry="17.5" fill="none" stroke="#1E2A44" stroke-width="2"/><path d="M42 21l8-12 8 12z" fill="#9CDCF5" ${D} stroke-width="2"/></svg>`,
+  "o-aro": `<svg viewBox="0 0 100 80"><circle cx="50" cy="40" r="32" fill="none" stroke="#F2B90F" stroke-width="7"/><circle cx="50" cy="40" r="35.5" fill="none" stroke="#1E2A44" stroke-width="2"/><circle cx="50" cy="40" r="28.5" fill="none" stroke="#1E2A44" stroke-width="2"/></svg>`,
+  "o-moneda": `<svg viewBox="0 0 100 80"><circle cx="50" cy="40" r="32" fill="#C9773A" ${D}/><circle cx="50" cy="40" r="25" fill="none" stroke="#8A4B1E" stroke-width="2"/><text x="50" y="52" text-anchor="middle" font-size="32" font-weight="900" fill="#8A4B1E" font-family="sans-serif">5</text></svg>`,
+  "o-galleta": `<svg viewBox="0 0 100 80"><circle cx="50" cy="40" r="32" fill="#D9A15B" ${D}/>${[[38, 28], [56, 24], [64, 42], [44, 52], [50, 38], [34, 44], [60, 56], [28, 32], [70, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#8A5A2E"/>`).join("")}</svg>`,
+  "o-senal": `<svg viewBox="0 0 100 80"><circle cx="50" cy="40" r="33" fill="#E0453F" ${D}/><rect x="28" y="34" width="44" height="12" rx="2" fill="#fff" ${D} stroke-width="2"/></svg>`,
+});
+
 // Maison en coupe (4 pièces) avec maman dans une pièce.
 const PIECES = { bedroom: [10, 24], bathroom: [50, 24], kitchen: [10, 56], "living room": [50, 56] };
 const MEUBLE = {

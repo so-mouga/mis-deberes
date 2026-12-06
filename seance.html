@@ -223,6 +223,53 @@
   .dictee.ops .op-cahier{font-size:30px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
   .dictee.ops .sol{flex:0 0 auto;min-width:60px;text-align:right}
   .dictee.ops .trait{flex:0 0 70px;margin-left:auto}
+
+  /* Révisions maths du 6 déc. 2026 : centenas, cálculo mental, líneas */
+  .carreau{width:100%;background:#fff;color:var(--marine);border-radius:20px;display:flex;align-items:center;justify-content:center;padding:10px;box-shadow:0 6px 0 #B9C7EA;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;min-height:84px}
+  .grille3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:auto;flex:none}
+  .grille2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:auto 0;flex:none}
+  .grille2.duo .carreau{min-height:130px;font-size:52px}
+  .dessin{flex:none;background:#fff;border-radius:20px;padding:12px;display:flex;justify-content:center;align-items:center}
+  .dessin svg{width:100%;height:min(130px,18vh)}
+  .dessin.grand-dessin{margin-top:auto}
+  .dessin.grand-dessin svg{height:min(170px,26vh)}
+  .gros-nb{flex:none;align-self:center;font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;color:#fff;background:none}
+  .gros-nb .vise{color:var(--jaune);text-decoration:underline;text-underline-offset:6px}
+  .lettres-nb{align-self:center;font-size:22px;font-weight:700;color:var(--encre-douce);text-align:center}
+  .cdu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none}
+  .cdu div{background:#fff;color:var(--marine);border-radius:16px;padding:8px 4px 10px;text-align:center}
+  .cdu b{display:block;font-size:18px;font-weight:800;color:#55617A}
+  .cdu span{display:grid;place-items:center;margin:6px auto 0;width:56px;height:62px;border-radius:12px;border:3px dashed #B9C7EA;font-size:40px;font-weight:900}
+  .cdu span.rempli{border:0;background:var(--jaune);animation:pose .35s var(--ease)}
+  .cdu span.suivant{border:3px solid var(--jaune);background:#FFF6D6}
+  .gros.bas{margin-top:auto;min-height:64px}
+  .gros.otra{flex:none;min-height:64px}
+  .egal-x{align-self:center;background:#fff;color:var(--marine);border-radius:20px;padding:14px 18px;font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;text-align:center;line-height:1.25;white-space:nowrap}
+  .egal-x small{display:block;font-size:24px;color:var(--vert)}
+  .boutons .gros small{display:block;font-size:15px;font-weight:700;opacity:.8}
+  .boutons .gros:has(small){flex-direction:column;gap:0}
+  .tabla{flex:none;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;background:#fff;border-radius:14px;padding:6px}
+  .tabla button{height:36px;display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--marine);border-radius:6px;background:#EEF2FA;font-variant-numeric:tabular-nums;padding:0}
+  .tabla button.dep{background:#F08A1C;color:#fff}
+  .tabla button.pas{background:#FFE9A8}
+  .tabla button.bonne{background:var(--vert);color:#fff}
+  .tabla button.montre{outline:3px solid var(--jaune);animation:releve 1.2s var(--ease) 2}
+  .crayons{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border-radius:20px;padding:14px 6px;color:var(--marine);font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+  .crayons .c{background:#E0453F;color:#fff;border-radius:10px 22px 22px 10px;padding:6px 14px}
+  .crayons .q{display:grid;place-items:center;min-width:72px;height:52px;padding:0 6px;border-radius:12px;border:3px solid var(--jaune);background:#FFF6D6;white-space:nowrap}
+  .saut{flex:none;display:flex;align-items:center;justify-content:center;gap:3px;background:#fff;color:var(--marine);border-radius:20px;padding:12px 4px;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+  .saut .bond{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;font-size:18px;color:#2457C9;max-width:84px}
+  .saut .bond svg{flex:0 0 100%;height:12px}
+  .saut i{font-style:normal;display:grid;place-items:center;width:34px;height:44px;border-radius:10px;border:3px dashed #B9C7EA;font-size:26px;color:var(--marine)}
+  .saut i.rempli,.faltan .cases-r span.rempli{border:0;background:var(--jaune)}
+  .saut i.suivant,.faltan .cases-r span.suivant{border:3px solid var(--jaune);background:#FFF6D6}
+  .faltan{flex:none;align-self:center;display:flex;align-items:center;gap:10px;background:#fff;color:var(--marine);border-radius:18px;padding:10px 16px;font-size:26px;font-weight:900}
+  .faltan .cases-r{display:flex;gap:4px}
+  .faltan .cases-r span{width:40px;height:50px;border-radius:10px;border:3px dashed #B9C7EA;display:grid;place-items:center;font-size:30px}
+  .pista{background:#fff;color:var(--marine);border-radius:14px;padding:8px 14px;font-size:22px;font-weight:800;line-height:1.4;text-align:center;font-variant-numeric:tabular-nums}
+  .pista b{color:#2457C9}
+  .interieur{margin:auto 0;padding:16px}
+  .interieur svg{height:min(230px,34vh);cursor:pointer}
   .trou-sol{display:inline-block;min-width:54px;border-bottom:4px solid var(--jaune);color:var(--jaune)}
 
   /* Voiles */
@@ -356,13 +403,13 @@
   <a class="gros" id="finBouton" href="index.html" hidden>Ver mi álbum</a>
 </section>
 
-<script src="commun.js?v=11"></script>
+<script src="commun.js?v=12"></script>
 <script src="lecons.js?v=14"></script>
-<script src="maths.js?v=17"></script>
+<script src="maths.js?v=18"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=8"></script>
 <script src="deberes.js?v=12"></script>
 <script src="mini-parties.js?v=6"></script>
-<script src="moteur.js?v=31"></script>
+<script src="moteur.js?v=32"></script>
 </body>
 </html>

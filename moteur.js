@@ -9,9 +9,13 @@ $("pause").innerHTML = ICONES.pause;
 $("redire").innerHTML = ICONES.hautparleur;
 $("finBandeau").textContent = L.titre;
 
-const FAIRE = { descubre, toca, elige, vrai, letras, papa, cuaderno, palitos, problema, serie, signo, verifica, columnas };
+const FAIRE = { descubre, toca, elige, vrai, letras, papa, cuaderno, palitos, problema, serie, signo, verifica, columnas,
+  centena: mCentena, cuenta: mCuenta, cdu: mCdu, mayor: mMayor, mismo: mMismo, oye: mOye, // maths.js, 6 déc. 2026
+  tabla: mTabla, operacion: mOperacion, cien: mCien, clasifica: mClasifica, interior: mInterior };
 // Les étapes de la révision de maths (maths.js) : leurs icônes du chemin (28 nov. 2026).
-Object.assign(Deberes.ICONE, { serie: "calcul", signo: "question", verifica: "ok", columnas: "calcul" });
+Object.assign(Deberes.ICONE, { serie: "calcul", signo: "question", verifica: "ok", columnas: "calcul",
+  centena: "oeil", cuenta: "palitos", cdu: "calcul", mayor: "question", mismo: "ok", oye: "oreille",
+  tabla: "calcul", operacion: "question", cien: "calcul", clasifica: "question", interior: "question" });
 ICONES.drapeau = ICONES.drapeau || Deberes.DRAPEAU; // le bout du chemin : l'arrivée de la mission (29 nov. 2026, avant : le sobre)
 const ETAPES = [...L.etapes, { type: "fin" }];
 $("chemin").innerHTML = ETAPES.map((e) => `<span class="case" role="img" aria-label="${Deberes.nomEtape(e)}" title="${Deberes.nomEtape(e)}">${ICONES[Deberes.ICONE[e.type]]}</span>`).join("");
@@ -393,7 +397,7 @@ async function cuaderno(e) {
     cahier = document.createElement("div"); cahier.className = "cahier" + (items.length > 4 ? " trois" : "");
     items.forEach((it) => cahier.append(cromo(it)));
   }
-  const note = document.createElement("p"); note.className = "note"; note.textContent = e.corrige ? "En columnas, como en la ficha." : e.dictee ? "Escríbelo sin mirar." : "Despacio y con letra bonita.";
+  const note = document.createElement("p"); note.className = "note"; note.textContent = e.note ? e.note : e.corrige ? "En columnas, como en la ficha." : e.dictee ? "Escríbelo sin mirar." : "Despacio y con letra bonita.";
   let voir = null;
   if (e.dictee || e.corrige) {
     voir = document.createElement("button"); voir.className = "voir";
