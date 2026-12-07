@@ -102,6 +102,39 @@ Object.assign(DESSINS, {
   "o-senal": `<svg viewBox="0 0 100 80"><circle cx="50" cy="40" r="33" fill="#E0453F" ${D}/><rect x="28" y="34" width="44" height="12" rx="2" fill="#fff" ${D} stroke-width="2"/></svg>`,
 });
 
+// Unit 2 (fiche du 3 déc. 2026) : hall, dining room et les personnes de « Where's Dad? ».
+Object.assign(DESSINS, {
+  hall: `<svg viewBox="0 0 100 80"><rect x="8" y="16" width="26" height="58" rx="2" fill="#8A5A2E" ${D}/><circle cx="28" cy="46" r="2.5" fill="#F2B90F" ${D} stroke-width="2"/><rect x="14" y="22" width="14" height="10" rx="2" fill="#9CC3F5" ${D} stroke-width="2"/><path d="M44 74h12v-10h10v-10h10v-10h10v-10h10v40z" fill="#E8B04A" ${D}/><path d="M50 64V44M60 54V34M70 44V24M80 34V14M46 46 92 8" fill="none" ${D}/></svg>`,
+  "dining room": `<svg viewBox="0 0 100 80"><path d="M14 30v44M14 52h14v22" fill="none" ${D} stroke-width="4"/><path d="M86 30v44M86 52H72v22" fill="none" ${D} stroke-width="4"/><path d="M24 40h52l-4 12H28z" fill="#E0453F" ${D}/><path d="M34 52v22M66 52v22" ${D} stroke-width="4"/><ellipse cx="40" cy="38" rx="9" ry="3" fill="#fff" ${D} stroke-width="2"/><ellipse cx="60" cy="38" rx="9" ry="3" fill="#fff" ${D} stroke-width="2"/><path d="M50 18c-4 6-4 10 0 12 4-2 4-6 0-12z" fill="#F2B90F" ${D} stroke-width="2"/><rect x="47" y="28" width="6" height="10" fill="#fff" ${D} stroke-width="2"/></svg>`,
+});
+// Une personne (viewBox 60 × 80) : coiffure, couleur du haut, détails (lunettes, moustache…).
+const PEAU = "#F5C9A0";
+function personne({ dos = "", coiffe = "", haut, details = "" }) {
+  return `<svg viewBox="0 0 60 80">${dos}<path d="M8 80V66c0-8 7-14 16-14h12c9 0 16 6 16 14v14z" fill="${haut}" ${D}/><rect x="25" y="44" width="10" height="10" fill="${PEAU}" ${D} stroke-width="2"/><circle cx="30" cy="32" r="15" fill="${PEAU}" ${D}/>${coiffe}<circle cx="24.5" cy="32" r="2" fill="#1E2A44"/><circle cx="35.5" cy="32" r="2" fill="#1E2A44"/><path d="M25 39q5 4 10 0" fill="none" ${D} stroke-width="2"/>${details}</svg>`;
+}
+const LUNETTES = `<g fill="none" stroke="#1E2A44" stroke-width="1.4"><circle cx="24.5" cy="32" r="5"/><circle cx="35.5" cy="32" r="5"/><path d="M29.5 32h1M19.5 31l-4-1M40.5 31l4-1"/></g>`;
+Object.assign(DESSINS, {
+  dad: personne({ haut: "#3F72CF", coiffe: `<path d="M15 31c-1-12 7-18 15-18s16 6 15 18c-3-7-9-9-15-9s-12 2-15 9z" fill="#6B4423" ${D}/>`,
+    details: `<path d="M16 35c1 9 7 12 14 12s13-3 14-12c-2 4-5 6-7 6-2-3-5-3-7-3s-5 0-7 3c-2 0-5-2-7-6z" fill="#6B4423" ${D} stroke-width="2"/><path d="M26 40q4 2 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` }),
+  mum: personne({ haut: "#E0453F", dos: `<path d="M13 34c0-15 8-22 17-22s17 7 17 22v24H13z" fill="#6B4423" ${D}/>`,
+    coiffe: `<path d="M15 31c1-11 8-16 15-16s14 5 15 16c-6-4-10-6-15-6s-9 2-15 6z" fill="#6B4423" ${D}/>`, details: `<circle cx="15" cy="38" r="2.5" fill="#F2B90F" ${D} stroke-width="1.5"/><circle cx="45" cy="38" r="2.5" fill="#F2B90F" ${D} stroke-width="1.5"/>` }),
+  grandad: personne({ haut: "#2E9E57", coiffe: `<path d="M15 34c-1-5 1-9 4-11M45 34c1-5-1-9-4-11" fill="none" stroke="#B8BEC8" stroke-width="6" stroke-linecap="round"/>`,
+    details: LUNETTES + `<path d="M24 38q6-4 12 0" fill="none" stroke="#B8BEC8" stroke-width="4" stroke-linecap="round"/>` }),
+  granny: personne({ haut: "#8A4FC9", dos: `<circle cx="30" cy="13" r="7" fill="#D5DAE2" ${D}/>`,
+    coiffe: `<path d="M15 32c0-11 7-16 15-16s15 5 15 16c-4-6-9-8-15-8s-11 2-15 8z" fill="#D5DAE2" ${D}/>`, details: LUNETTES + `<path d="M20 58q10 6 20 0" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 4" stroke-linecap="round"/>` }),
+  boy: personne({ haut: "#E0453F", coiffe: `<path d="M15 31c-1-12 7-18 15-18s16 6 15 18l-3-6-3 3-2-5-3 4-3-5-3 4-3-5-3 5-3-3z" fill="#E8A93A" ${D}/>`,
+    details: `<g fill="#D98B5F"><circle cx="21" cy="37" r="1.2"/><circle cx="23.5" cy="39" r="1.2"/><circle cx="39" cy="37" r="1.2"/><circle cx="36.5" cy="39" r="1.2"/></g>` }),
+  girl: personne({ haut: "#F59AC2", dos: `<path d="M44 20c8-2 12 6 9 16-1 4-5 6-7 4" fill="#6B4423" ${D}/>`,
+    coiffe: `<path d="M15 31c1-11 8-16 15-16s14 5 15 16c-6-5-10-7-15-7s-9 2-15 7z" fill="#6B4423" ${D}/><path d="M42 16l6-5v10zM48 16l6-5v10z" fill="#3F9BE0" ${D} stroke-width="2"/>` }),
+  cat: `<svg viewBox="0 0 60 80"><path d="M14 80c0-14 6-26 16-26s16 12 16 26z" fill="#9AA1AB" ${D}/><path d="M46 76c8 0 12-6 10-14" fill="none" ${D} stroke-width="5"/><path d="M14 38 12 14l12 10M46 38l2-24-12 10" fill="#9AA1AB" ${D}/><ellipse cx="30" cy="36" rx="17" ry="15" fill="#9AA1AB" ${D}/><path d="M24 18l4 8M36 18l-4 8" stroke="#1E2A44" stroke-width="2"/><circle cx="24" cy="34" r="2.2" fill="#1E2A44"/><circle cx="36" cy="34" r="2.2" fill="#1E2A44"/><path d="M28 39h4l-2 2zM8 38l12 2M8 44l12-1M52 38l-12 2M52 44l-12-1" fill="#F28AB2" ${D} stroke-width="1.5"/><path d="M22 20l6-6 2 6 2-6 6 6" fill="#1E2A44"/></svg>`,
+});
+// « dad@kitchen » : la personne dans la pièce (la pièce à gauche, la personne à droite, dans un même cadre).
+function dansPiece(cle) {
+  const [qui, piece] = cle.split("@");
+  const place = (svg, x, w) => svg.replace("<svg ", `<svg x="${x}" y="4" width="${w}" height="72" `);
+  return `<svg viewBox="0 0 160 80">${place(DESSINS[piece], 4, 96)}${place(DESSINS[qui], 102, 54)}</svg>`;
+}
+
 // Maison en coupe (4 pièces) avec maman dans une pièce.
 const PIECES = { bedroom: [10, 24], bathroom: [50, 24], kitchen: [10, 56], "living room": [50, 56] };
 const MEUBLE = {
@@ -121,8 +154,8 @@ function casa(ou) {
 function cromo(x, { nom = true } = {}) {
   const it = typeof x === "string" ? { img: x, nom: x } : x;
   const el = document.createElement("div");
-  el.className = "cromo";
-  const art = it.casa !== undefined ? casa(it.casa) : it.img ? DESSINS[it.img]
+  el.className = "cromo" + (it.img && it.img.includes("@") ? " en-piece" : "");
+  const art = it.casa !== undefined ? casa(it.casa) : it.img ? (it.img.includes("@") ? dansPiece(it.img) : DESSINS[it.img])
     : `<span class="txt${String(it.texte).length > 4 ? " long" : ""}">${it.texte}</span>`;
   el.innerHTML = `<div class="art">${art}</div>${nom && it.nom ? `<b>${it.nom}</b>` : ""}`;
   return el;

@@ -386,5 +386,51 @@ const LECONS = {
         items: [{ img: "kitchen", nom: "kitchen" }, { img: "bedroom", nom: "bedroom" }] },
     ],
   },
+  // Fiche Unit 2 du 3 déc. 2026 (devoirs/2026-12-03-anglais) : les 8 pièces, et « Where's Dad? He's in the kitchen. ».
+  "en-where": {
+    titre: "Inglés · Where's Dad?",
+    court: "Inglés",
+    sujet: "Unit 2 · Where's Dad? He's in the…",
+    unidad: "Unit 2",
+    langue: "en-GB",
+    cromos: ["hall", "dining room", "grandad", "cat"].map((m) => ({ img: m, nom: m })),
+    etapes: [
+      { type: "descubre", consigne: "Mira y escucha", items: [
+        { img: "hall", nom: "hall", es: "la entrada, con la escalera", voz: "hall" },
+        { img: "dining room", nom: "dining room", es: "el comedor", voz: "dining room" },
+        { img: "living room", nom: "living room", es: "el salón", voz: "living room" },
+        { img: "bathroom", nom: "bathroom", es: "el cuarto de baño", voz: "bathroom" },
+      ] },
+      { type: "toca", consigne: "Escucha y toca el dibujo", n: 6,
+        items: ["hall", "dining room", "living room", "bathroom", "kitchen", "bedroom", "house", "flat"].map((m) => ({ img: m, nom: m, voz: m })) },
+      { type: "elige", consigne: "¿Dónde está? · Where's…?", questions: [
+        { img: "dad@kitchen", q: "Where's Dad?", dire: [["Where's Dad?", "en-GB", .85]], bonne: "kitchen", autres: ["bedroom", "hall"] },
+        { img: "girl@house", q: "Where's May?", dire: [["Where's May?", "en-GB", .85]], bonne: "house", autres: ["flat", "hall"] },
+        { img: "grandad@dining room", q: "Where's Grandad?", dire: [["Where's Grandad?", "en-GB", .85]], bonne: "dining room", autres: ["living room", "kitchen"] },
+        { img: "granny@hall", q: "Where's Granny?", dire: [["Where's Granny?", "en-GB", .85]], bonne: "hall", autres: ["house", "bathroom"] },
+      ] },
+      { type: "elige", consigne: "He = chico · She = chica", questions: [
+        { img: "mum@bedroom", q: "Where's Mum?", dire: [["He, para un chico. She, para una chica.", "es-ES"], ["Where's Mum?", "en-GB", .85]], bonne: "She's in the bedroom.", autres: ["He's in the bedroom."] },
+        { img: "boy@bathroom", q: "Where's Tony?", dire: [["Where's Tony?", "en-GB", .85]], bonne: "He's in the bathroom.", autres: ["She's in the bathroom."] },
+        { img: "cat@living room", q: "Where's Lucy?", dire: [["Where's Lucy?", "en-GB", .85]], bonne: "She's in the living room.", autres: ["He's in the living room."] },
+        { img: "boy@flat", q: "Where's Sam?", dire: [["Where's Sam?", "en-GB", .85]], bonne: "He's in the flat.", autres: ["She's in the flat."] },
+      ] },
+      { type: "letras", consigne: "Completa la palabra", mots: [
+        { item: { img: "house" }, mot: "house", trous: "h__se" },
+        { item: { img: "hall" }, mot: "hall", trous: "h_ll" },
+        { item: { img: "living room" }, mot: "living room", trous: "l_v_ng r__m" },
+        { item: { img: "dining room" }, mot: "dining room", trous: "d_n_ng r__m" },
+        { item: { img: "bathroom" }, mot: "bathroom", trous: "b_thr__m" },
+      ] },
+      { type: "papa", questions: [
+        { q: "Where's Grandad?", item: { img: "grandad@dining room" }, r: "He's in the dining room." },
+        { q: "Where's Mum?", item: { img: "mum@bedroom" }, r: "She's in the bedroom." },
+        { q: "¿Cómo se dice «la entrada» en inglés?", r: "hall" },
+      ] },
+      { type: "cuaderno", consigne: "Dictado", dictee: true, tirage: 4,
+        voz: "Dictado. Escucha y escribe cada palabra en tu cuaderno, sin mirar.",
+        items: ["hall", "dining room", "living room", "bathroom", "kitchen", "bedroom", "house", "flat"].map((m) => ({ img: m, nom: m, voz: m })) },
+    ],
+  },
 };
 // La séance du jour n'est plus écrite ici : elle est choisie par deberes.js, selon les réglages des parents.
