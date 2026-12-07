@@ -87,6 +87,25 @@ const Deberes = (() => {
     return { programme, passe, examen: passe ? "" : t.control || "", jours: passe ? null : n, priorite: programme && n !== null && n <= 2 };
   }
   const matiereDe = (k) => String(k).slice(0, 2); // en, fr, ma (le préfixe de l'id)
+
+  // ---- Les leçons nouvelles sont « au programme » d'office (7 déc. 2026, décidé avec Kevin) ----
+  // Une leçon sans aucun réglage (jamais cochée ni décochée) et publiée (LECONS[k].ajoutee) le jour du dernier
+  // enregistrement des réglages ou après compte comme cochée, avec l'examen actuel de sa matière.
+  // Un parent peut la décocher : elle a alors un réglage, et la règle ne s'applique plus.
+  // La page parent écrit ces coches pour de bon dès qu'elle s'ouvre (sinon le prochain enregistrement les ferait oublier).
+  function nouvellesAuto(ajustes, hoy = jour()) {
+    const a = ajustes || {}, temas = a.temas || {};
+    const depuis = String(a.actualizado || "").slice(0, 10);
+    return Object.keys(LECONS).filter((k) => k !== REPASO && LECONS[k].ajoutee && !(k in temas) && LECONS[k].ajoutee >= depuis && LECONS[k].ajoutee <= hoy);
+  }
+  function avecNouvelles(ajustes, hoy = jour()) {
+    const ks = nouvellesAuto(ajustes, hoy);
+    if (!ks.length) return ajustes;
+    const temas = { ...((ajustes || {}).temas || {}) };
+    ks.forEach((k) => { const ex = (temas.__examenes || {})[matiereDe(k)] || ""; temas[k] = { semana: true, control: ex >= hoy ? ex : "" }; });
+    return { ...ajustes, temas };
+  }
+  function ajustesEff() { return avecNouvelles(Sync.ajustes()); }
   const estMelange = (k) => !!(LECONS[k] && LECONS[k].mezcla); // « tout mélangé » : seulement la veille et le jour de l'examen
 
   // Le meilleur thème parmi des candidats : pas déjà fait aujourd'hui ; si possible pas fait hier non plus ;
@@ -143,7 +162,7 @@ const Deberes = (() => {
 
   const hechas = () => lire(CLE_HECHAS, {});
   // Sur le téléphone de Dorian : avec ses propres réglages et son historique.
-  const leconDuJour = () => choisir({ ajustes: Sync.ajustes(), hechas: hechas(), repaso: LECONS[REPASO] || null, pts: puntos() });
+  const leconDuJour = () => choisir({ ajustes: ajustesEff(), hechas: hechas(), repaso: LECONS[REPASO] || null, pts: puntos() });
 
   // ---- Le journal de la séance ----
   let S = null; // la séance en cours
@@ -259,7 +278,7 @@ const Deberes = (() => {
   const nomCourt = (k) => { const [m, s] = LECONS[k].titre.split(" · "); return s ? `${m} · ${s[0].toLowerCase()}${s.slice(1)}` : m; };
   // [{ id, nom, etiquette: { classe: "hoy"|"ctl"|"ok"|"", texte } }]
   function semaine(idDuJour, hoy = jour()) {
-    const temas = (Sync.ajustes() || {}).temas || {};
+    const temas = (ajustesEff() || {}).temas || {};
     const h = hechas();
     return Object.keys(LECONS).filter((k) => k !== REPASO && etatLecon(temas[k], hoy).programme).map((k) => {
       const t = { control: etatLecon(temas[k], hoy).examen };
@@ -281,7 +300,7 @@ const Deberes = (() => {
   function deuxiemeSeance(actuelle, hoy = jour()) {
     const h = hechas();
     const faites = Object.values(h).filter((d) => d === hoy).length;
-    const ajustes = Sync.ajustes() || {};
+    const ajustes = ajustesEff() || {};
     const temas = ajustes.temas || {};
     // Un jour planifié avec plusieurs matières (le week-end, par exemple) : une séance par matière, 3 au plus.
     const plan = (temas.__plan || {})[hoy] || [];
@@ -325,7 +344,7 @@ const Deberes = (() => {
     const file = [];
     const ajouter = (id, etapes) => etapes.filter((e) => AUTONOMES.includes(e.type)).forEach((e) => file.push({ ...e, origen: e.origen || id }));
     if (LECONS[REPASO]) ajouter(REPASO, LECONS[REPASO].etapes);
-    const temas = (Sync.ajustes() || {}).temas || {};
+    const temas = (ajustesEff() || {}).temas || {};
     Object.keys(LECONS).filter((k) => k !== REPASO && k !== actuelle && etatLecon(temas[k]).programme).forEach((k) => ajouter(k, LECONS[k].etapes));
     if (LECONS[actuelle] && actuelle !== REPASO) ajouter(actuelle, LECONS[actuelle].etapes);
     return file;
@@ -340,7 +359,7 @@ const Deberes = (() => {
   //   « fige » : une mission a commencé, le plan ne bouge plus (sauf si les parents changent le nombre).
   // Une leçon déjà faite aujourd'hui (sur ce téléphone ou un autre, via la progression) compte comme une mission faite.
   const CLE_MISIONES = "dorian.misiones";
-  function reglageMissions(ajustes = Sync.ajustes()) {
+  function reglageMissions(ajustes = ajustesEff()) {
     const m = ((ajustes || {}).pausa || {}).misiones || {};
     return { porDia: [1, 2, 3].includes(+m.porDia) ? +m.porDia : 2, juego: m.juego === "largo" ? "largo" : "corto" };
   }
@@ -439,7 +458,7 @@ const Deberes = (() => {
   const enCours = (s) => !!(s && s.ids.length && s.ids.some((k) => !s.faites[k]));
   // L'état du jour, à jour des réglages et de ce qui a été fait (ici ou sur un autre téléphone).
   function jourEtat(hoy = jour()) {
-    const ajustes = Sync.ajustes();
+    const ajustes = ajustesEff();
     let p = lire(CLE_MISIONES, null);
     if (!p || p.v !== 2 || p.fecha !== hoy) p = { v: 2, fecha: hoy, liste: [], seance: null, faits: [], fete: false };
     const tenir = enCours(p.seance) ? p.seance.ids : [];
@@ -459,7 +478,7 @@ const Deberes = (() => {
     const compte = {};
     p.faits.forEach((f) => { compte[f.id] = (compte[f.id] || 0) + 1; compte["@" + f.id] = f.fin || ""; });
     const h = hechas();
-    const ids = autoChoix(n, { ajustes: Sync.ajustes(), h, hoy: p.fecha, pts: puntos(), repaso: LECONS[REPASO] || null, compte });
+    const ids = autoChoix(n, { ajustes: ajustesEff(), h, hoy: p.fecha, pts: puntos(), repaso: LECONS[REPASO] || null, compte });
     return { ids: ids.length ? ids : [leconDuJour().id], li: ids.map(() => null), faites: {}, auto: true };
   }
   // 6 déc. 2026 (à l'accueil seulement) : une séance choisie automatiquement, parce que la liste du jour était vide,
@@ -572,7 +591,7 @@ const Deberes = (() => {
       ${vite.length ? `<span class="ad-vite"><span class="ad-pt"></span>${vite.join(". ")}: mirad juntos el cuaderno.</span>` : `<span class="ad-calme">✓ Hecho con calma</span>`}</div>`;
   }
 
-  return { htmlResume, reglageMissions, planifier, plan, entrer, missionFaite, prochaine, toutFini,
+  return { nouvellesAuto, avecNouvelles, htmlResume, reglageMissions, planifier, plan, entrer, missionFaite, prochaine, toutFini,
     jourEtat, oublierAuto, listeDuJour, itemsDuJour, seanceSuivante, finSeance, listeFinie, resumeJour, nomMission, resumeMissions, htmlMissions, DRAPEAU, MANETTE,
     etatLecon, matiereDe, estMelange, etapesRevision, reconstruireRepaso, ICONE, nomEtape, semaine, deuxiemeSeance, matiere, jour, ecart, quand, choisir, leconDuJour, leconRepaso, puntos, rejouables, hechas, commencer, erreur, pause, terminer, recuperer, reprendre, etape, REPASO };
 })();

@@ -184,6 +184,14 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
 .prog li:has(input:not(:checked)) span{color:var(--encre-2)}
 .prog small{font-size:13.5px;color:var(--encre-3);white-space:nowrap}
 .prog small.sait{color:var(--vert);font-weight:600}
+.nv-tag{display:inline-block;font-style:normal;font-size:12px;font-weight:700;padding:0 7px;border-radius:6px;background:var(--accent-doux);color:var(--accent);margin-left:8px;vertical-align:1px}
+.ligne.nv{flex-wrap:wrap;row-gap:8px}
+.ligne.nv .t{flex:1 1 100%}
+.nv-btns{display:flex;gap:8px;flex-wrap:wrap}
+.nv-btns .btn{min-height:38px;padding:0 12px;font-size:14px}
+.nv-btns .btn.oui{background:var(--accent-doux);border-color:transparent;color:var(--accent)}
+details.anciennes{margin-top:10px;border-top:1px solid var(--trait);padding-top:8px}
+details.anciennes summary{cursor:pointer;font-weight:600;color:var(--encre-2);padding:6px 0}
 .pied-m{padding-top:6px}
 .pied-m .lien{font-size:14px}
 
@@ -294,7 +302,7 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
 <script src="lecons.js?v=17"></script>
 <script src="maths.js?v=20"></script>
 <script src="sync.js?v=8"></script>
-<script src="deberes.js?v=13"></script>
+<script src="deberes.js?v=14"></script>
 <script>
   // ================= Textes (français / espagnol) : aucun texte en dur ailleurs =================
   const T = {
@@ -324,6 +332,9 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
       aVenir: "À venir", examen: "Examen", themesN: (n) => `${n} thème${n > 1 ? "s" : ""} au programme`, rienAVenir: "Aucun examen prévu. Mets la date dans Leçons.",
       en: "Anglais", fr: "Français", ma: "Maths", court_en: "Ang", court_fr: "Fr", court_ma: "Ma",
       lecIntro: "Coche ce que Dorian doit travailler. L'appli choisit chaque soir le thème qu'il sait le moins.",
+      nvTitre: "Nouveau", nvAide: "Ajoutées ces 7 derniers jours. Elles sont au programme d'office : tu peux les décocher.", nvTag: "nouveau",
+      nvProg: "Au programme", nvProgOn: "✓ Au programme", nvAuj: "Pour aujourd'hui", nvAujOn: "✓ Aujourd'hui",
+      anciennes: (n) => `Anciennes leçons (${n})`, anciennesAide: "Leur examen est passé : elles ne reviennent plus chaque soir, mais restent dans le Repaso. Coche-en une pour la remettre au programme.",
       nbProg: (a, b) => `${a} sur ${b} au programme`, examenMat: "Date de l'examen (facultatif)",
       examenAide: (d) => `Examen ${d} : les 3 jours avant, cette matière passe en priorité. Le lendemain, tout est décoché.`,
       sait: "✓ il le sait", revoir: "à revoir", pasFaite: "pas encore faite", melange: "les 2 derniers jours", toutCocher: "Tout cocher", rienCocher: "Tout décocher",
@@ -375,6 +386,9 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
       aVenir: "Próximamente", examen: "Examen", themesN: (n) => `${n} ${n > 1 ? "temas" : "tema"} en el programa`, rienAVenir: "Ningún examen previsto. Pon la fecha en Lecciones.",
       en: "Inglés", fr: "Francés", ma: "Mates", court_en: "Ing", court_fr: "Fr", court_ma: "Mat",
       lecIntro: "Marca lo que Dorian tiene que trabajar. Cada tarde, la app elige el tema que menos sabe.",
+      nvTitre: "Nuevo", nvAide: "Añadidas en los últimos 7 días. Están en el programa de oficio: puedes desmarcarlas.", nvTag: "nuevo",
+      nvProg: "En el programa", nvProgOn: "✓ En el programa", nvAuj: "Para hoy", nvAujOn: "✓ Hoy",
+      anciennes: (n) => `Lecciones antiguas (${n})`, anciennesAide: "Su examen ya pasó: ya no vuelven cada tarde, pero siguen en el repaso. Marca una para ponerla otra vez en el programa.",
       nbProg: (a, b) => `${a} de ${b} en el programa`, examenMat: "Fecha del examen (opcional)",
       examenAide: (d) => `Examen ${d}: los 3 días antes, esta asignatura va primero. Al día siguiente, se desmarca todo.`,
       sait: "✓ lo sabe", revoir: "por repasar", pasFaite: "todavía no hecha", melange: "los 2 últimos días", toutCocher: "Marcar todo", rienCocher: "Desmarcar todo",
@@ -495,12 +509,27 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
     return d && d >= hoy() ? d : "";
   }
   const auProgramme = (k, temas = A.temas || {}) => Deberes.etatLecon(temas[k], hoy()).programme;
+  // Nouvelle : publiée il y a moins de 7 jours (LECONS[k].ajoutee). Ancienne : son examen est passé.
+  const estNouvelle = (k) => !!LECONS[k]?.ajoutee && LECONS[k].ajoutee <= hoy() && Deberes.ecart(LECONS[k].ajoutee, hoy()) < 7;
+  const estAncienne = (k) => Deberes.etatLecon((A.temas || {})[k], hoy()).passe;
+  // Les plus récentes d'abord (dans l'ordre de lecons.js à date égale).
+  const parRecence = (ks) => ks.map((k, i) => [k, i]).sort((x, y) => String(LECONS[y[0]].ajoutee || "").localeCompare(String(LECONS[x[0]].ajoutee || "")) || x[1] - y[1]).map(([k]) => k);
+  // Les nouvelles leçons cochées d'office (deberes.js) : on écrit la coche pour de bon, sinon le prochain
+  // enregistrement des réglages (qui avance « actualizado ») les ferait retomber.
+  function ecrireNouvelles() {
+    const ks = Deberes.nouvellesAuto(A, hoy());
+    if (!ks.length) return;
+    const temas = copieTemas();
+    ks.forEach((k) => { temas[k] = { semana: true, control: examenMatiere(matiere(k), temas) }; });
+    changer({ temas });
+  }
 
   function changerExamen(m, d) {
     const temas = copieTemas();
     temas.__examenes = { ...(temas.__examenes || {}), [m]: d };
     // Recopiée sur chaque leçon de la matière : c'est ce que lisent les téléphones de Dorian (même les anciens).
-    leconsDe(m).forEach((k) => { const x = (temas[k] ??= {}); x.control = d; });
+    // Sauf les anciennes (examen passé) : elles restent rangées, on les recoche à la main si besoin.
+    leconsDe(m).forEach((k) => { if (Deberes.etatLecon(temas[k], hoy()).passe) return; const x = (temas[k] ??= {}); x.control = d; });
     changer({ temas });
   }
   function cocher(ids, oui) {
@@ -622,8 +651,17 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
       : `<p class="petit">${t("planAide")}</p>`;
     const venir = MAT.map((m) => ({ m, d: examenMatiere(m) })).filter((x) => x.d).sort((a, b) => a.d.localeCompare(b.d));
     const ph = resume(l0);
+    // Les leçons ajoutées cette semaine : au programme (coche) et « pour aujourd'hui » (dans la liste du jour).
+    const planAuj = ((A.temas || {}).__plan || {})[hoy()] || [];
+    const nouvelles = parRecence(LISTE.filter((k) => estNouvelle(k) && !estAncienne(k)));
+    const carteNv = nouvelles.length ? `<h2>${t("nvTitre")}</h2><section class="carte"><ul class="liste">${nouvelles.map((k) => {
+        const on = auProgramme(k), auj = planAuj.includes(k) || liste.some((x) => x.id === k);
+        return `<li><div class="ligne nv"><span class="t"><b>${echap(nomLecon(k))}</b><small>${t(matiere(k))}${LECONS[k].unidad ? " · " + echap(LECONS[k].unidad) : ""}</small></span>
+          <span class="nv-btns"><button class="btn${on ? " oui" : ""}" data-nvprog="${k}" aria-pressed="${on}">${on ? t("nvProgOn") : t("nvProg")}</button><button class="btn${auj ? " oui" : ""}" data-nvauj="${k}"${auj ? " disabled" : ""}>${auj ? t("nvAujOn") : t("nvAuj")}</button></span></div></li>`;
+      }).join("")}</ul><p class="petit" style="padding:0 18px 14px;margin:0">${t("nvAide")}</p></section>` : "";
     return `<h1>${t("hoy")}</h1>
       <section class="carte cesoir" id="carteAuj"><b class="titre-auj">${t("listeAuj")}</b>${cesoir}${choix}</section>
+      ${carteNv}
       <h2>${t("planTitre")}</h2>
       <section class="carte semaine">
         <span class="sem">${t("cetteSem")}</span><div class="jours7">${rangee(l0, "plan")}</div>
@@ -652,21 +690,25 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
   }
 
   // ================= Leçons =================
+  function ligneProg(k) {
+    const on = auProgramme(k), s = sait(k), mel = Deberes.estMelange(k);
+    const info = mel ? `<small>${t("melange")}</small>` : !on ? "" : s === true ? `<small class="sait">${t("sait")}</small>` : s === null ? `<small>${t("pasFaite")}</small>` : `<small>${t("revoir")}</small>`;
+    const unite = LECONS[k].unidad ? `<i>${echap(LECONS[k].unidad)}</i>` : "";
+    const nv = estNouvelle(k) ? `<em class="nv-tag">${t("nvTag")}</em>` : "";
+    return `<li><label><input type="checkbox" data-prog="${k}"${on ? " checked" : ""}><span>${echap(nomLecon(k))}${nv}${unite}</span>${info}</label></li>`;
+  }
   function pageLecons() {
     let h = `<h1>${t("lecons")}</h1><p class="intro">${t("lecIntro")}</p>`;
     MAT.forEach((m) => {
-      const ls = leconsDe(m);
-      if (!ls.length) return;
+      const tout = parRecence(leconsDe(m));
+      if (!tout.length) return;
+      const ls = tout.filter((k) => !estAncienne(k)), vieilles = tout.filter((k) => estAncienne(k));
       const dans = ls.filter((k) => auProgramme(k)), ex = examenMatiere(m);
       h += `<section class="carte matiere"><div class="tete-m"><b>${t(m)}</b><span>${t("nbProg", dans.length, ls.length)}</span></div>
         <div class="champ ex"><label for="ex-${m}">${t("examenMat")}</label><div class="rang"><input type="date" id="ex-${m}" data-ex="${m}" value="${ex}" min="${hoy()}"></div>${ex ? `<p>${t("examenAide", quand(ex))}</p>` : ""}</div>
-        <ul class="prog">${ls.map((k) => {
-          const on = auProgramme(k), s = sait(k), mel = Deberes.estMelange(k);
-          const info = mel ? `<small>${t("melange")}</small>` : !on ? "" : s === true ? `<small class="sait">${t("sait")}</small>` : s === null ? `<small>${t("pasFaite")}</small>` : `<small>${t("revoir")}</small>`;
-          const unite = LECONS[k].unidad ? `<i>${echap(LECONS[k].unidad)}</i>` : "";
-          return `<li><label><input type="checkbox" data-prog="${k}"${on ? " checked" : ""}><span>${echap(nomLecon(k))}${unite}</span>${info}</label></li>`;
-        }).join("")}</ul>
-        <div class="pied-m"><button class="lien" data-tout="${m}">${dans.length === ls.length ? t("rienCocher") : t("toutCocher")}</button></div>
+        <ul class="prog">${ls.map(ligneProg).join("")}</ul>
+        ${ls.length ? `<div class="pied-m"><button class="lien" data-tout="${m}">${dans.length === ls.length ? t("rienCocher") : t("toutCocher")}</button></div>` : ""}
+        ${vieilles.length ? `<details class="anciennes"><summary>${t("anciennes", vieilles.length)}</summary><p class="petit">${t("anciennesAide")}</p><ul class="prog">${vieilles.map(ligneProg).join("")}</ul></details>` : ""}
       </section>`;
     });
     return h;
@@ -819,7 +861,9 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
     if ((x = el("[data-hm]"))) return changerPlan(hoy(), { ajout: x.dataset.hm });
     if ((x = el("[data-hr]"))) return retirerAuj(+x.dataset.hr);
     if (el("[data-auj]")) { $("carteAuj")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    if ((x = el("[data-tout]"))) { const ls = leconsDe(x.dataset.tout); cocher(ls, !ls.every((k) => auProgramme(k))); return; }
+    if ((x = el("[data-tout]"))) { const ls = leconsDe(x.dataset.tout).filter((k) => !estAncienne(k)); cocher(ls, !ls.every((k) => auProgramme(k))); return; }
+    if ((x = el("[data-nvprog]"))) return cocher([x.dataset.nvprog], !auProgramme(x.dataset.nvprog));
+    if ((x = el("[data-nvauj]"))) return changerPlan(hoy(), { ajout: x.dataset.nvauj });
     if ((x = el("[data-s]")) && !x.disabled) { decalage += +x.dataset.s; jourVu = null; afficher(); return; }
     if ((x = el("[data-j]"))) {
       if (page !== "semaine") { decalage = Math.round(Deberes.ecart(lundiDe(hoy()), lundiDe(x.dataset.j)) / 7); jourVu = x.dataset.j; location.hash = "semaine"; return; }
@@ -869,6 +913,7 @@ html.solo .rail,html.solo .onglets,html.solo .langue{display:none!important}
       S = s || [];
       P = p;
       afficher();
+      ecrireNouvelles();
       envoyerRegalos();
       if (lireLocal(PENDIENTE, null)) envoyer();
       else etat("ok", t("sAjour", heure(new Date())));
