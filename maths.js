@@ -399,6 +399,7 @@ async function columnas(e) {
   const sym = (p) => (p.op === "+" ? "+" : "−");
   LECONS["ma-problemas"] = {
     titre: "Mates · Problemas",
+    ajoutee: "2026-11-24", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Mates",
     sujet: "Sumas y restas · palitos",
     langue: "es-ES",
@@ -421,6 +422,7 @@ async function columnas(e) {
   const cahier = Array.from({ length: 4 }, (_, i) => calculSerie("deux")).map((c) => ({ texte: `${c.a} ${SIGNE_OP(c.op)} ${c.b} =`, nom: String(c.r) }));
   LECONS["ma-calculo"] = {
     titre: "Mates · Cálculo",
+    ajoutee: "2026-11-28", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Mates · cálculo",
     sujet: "Sumas y restas sin llevar (repaso)",
     langue: "es-ES",
@@ -841,6 +843,7 @@ async function mInterior(e) {
   const ecrire = [nombre3(201, 299), nombre3(301, 499), nombre3(501, 599)]; // (pas de melange() ici : papas.html ne charge pas commun.js)
   LECONS["ma-centenas"] = {
     titre: "Mates · Centenas",
+    ajoutee: "2026-12-06", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Mates · centenas",
     sujet: "Números hasta el 599 (repaso)",
     langue: "es-ES",
@@ -863,6 +866,7 @@ async function mInterior(e) {
   const ops = [t, c1, c2].map((c) => ({ texte: `${c.a} ${SIGNE_OP(c.op)} ${c.b} =`, nom: String(c.r) }));
   LECONS["ma-mental"] = {
     titre: "Mates · Cálculo mental",
+    ajoutee: "2026-12-06", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Mates · mental",
     sujet: "Pasar la decena, decenas, llegar a 100 (repaso)",
     langue: "es-ES",
@@ -881,6 +885,7 @@ async function mInterior(e) {
 })();
 LECONS["ma-lineas"] = {
   titre: "Mates · Líneas",
+  ajoutee: "2026-12-06", // date de publication : l'espace parent montre les nouveautés en premier
   court: "Mates · líneas",
   sujet: "Tipos de líneas, circunferencia y círculo (repaso)",
   langue: "es-ES",

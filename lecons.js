@@ -22,6 +22,7 @@ const SAISONS = [["printemps", "le printemps"], ["ete", "l'été"], ["automne", 
 const LECONS = {
   "en-examen": {
     titre: "Inglés · Examen del jueves",
+    ajoutee: "2026-11-24", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Inglés · examen",
     sujet: "Unit 2 · Home (examen)",
     unidad: "Unit 2",
@@ -74,6 +75,7 @@ const LECONS = {
 
   "fr-numeros-1": {
     titre: "Francés · Números del 1 al 10",
+    ajoutee: "2026-11-26", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · 1 a 10",
     sujet: "Escribir los números del 1 al 10",
     langue: "fr-FR",
@@ -110,6 +112,7 @@ const LECONS = {
 
   "fr-numeros-2": {
     titre: "Francés · Números del 11 al 20",
+    ajoutee: "2026-11-26", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · 11 a 20",
     sujet: "Escribir los números del 11 al 20",
     langue: "fr-FR",
@@ -148,6 +151,7 @@ const LECONS = {
 
   "fr-numeros-3": {
     titre: "Francés · Números del 21 al 31",
+    ajoutee: "2026-11-26", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · 21 a 31",
     sujet: "Escribir los números del 21 al 31",
     langue: "fr-FR",
@@ -186,6 +190,7 @@ const LECONS = {
 
   "fr-colores": {
     titre: "Francés · Los colores",
+    ajoutee: "2026-11-26", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · colores",
     sujet: "Escribir los colores",
     langue: "fr-FR",
@@ -222,6 +227,7 @@ const LECONS = {
 
   "fr-semana": {
     titre: "Francés · Los días de la semana",
+    ajoutee: "2026-11-24", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · días",
     sujet: "Los días de la semana (oral)",
     langue: "fr-FR",
@@ -253,6 +259,7 @@ const LECONS = {
 
   "fr-meses": {
     titre: "Francés · Los meses",
+    ajoutee: "2026-11-26", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · meses",
     sujet: "Los doce meses (oral)",
     langue: "fr-FR",
@@ -284,6 +291,7 @@ const LECONS = {
 
   "fr-calendario": {
     titre: "Francés · Las estaciones",
+    ajoutee: "2026-11-24", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · estaciones",
     sujet: "Las cuatro estaciones (oral)",
     langue: "fr-FR",
@@ -319,6 +327,7 @@ const LECONS = {
 
   "fr-examen": {
     titre: "Francés · Examen",
+    ajoutee: "2026-11-26", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Francés · examen",
     sujet: "Todo mezclado: números, colores, días, meses y estaciones",
     mezcla: true, // tout mélangé : seulement la veille et le jour de l'examen
@@ -354,6 +363,7 @@ const LECONS = {
 
   "en-casa": {
     titre: "Inglés · La casa",
+    ajoutee: "2026-11-24", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Inglés",
     sujet: "Unit 2 · Home",
     unidad: "Unit 2",
@@ -389,6 +399,7 @@ const LECONS = {
   // Fiche Unit 2 du 3 déc. 2026 (devoirs/2026-12-03-anglais) : les 8 pièces, et « Where's Dad? He's in the kitchen. ».
   "en-where": {
     titre: "Inglés · Where's Dad?",
+    ajoutee: "2026-12-07", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Inglés",
     sujet: "Unit 2 · Where's Dad? He's in the…",
     unidad: "Unit 2",
@@ -435,6 +446,7 @@ const LECONS = {
   // Fiche « Practica con el dibujo » du 3 déc. 2026 (devoirs/2026-12-03-anglais/2-house-words.jpg), 1re moitié : dehors.
   "en-fuera": {
     titre: "Inglés · Outside the house",
+    ajoutee: "2026-12-07", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Inglés",
     sujet: "Unit 2 · roof, window, door, tree…",
     unidad: "Unit 2",
@@ -478,6 +490,7 @@ const LECONS = {
   // Même fiche, 2e moitié : les objets de la vieille maison, old et dirty.
   "en-vieja": {
     titre: "Inglés · The old house",
+    ajoutee: "2026-12-07", // date de publication : l'espace parent montre les nouveautés en premier
     court: "Inglés",
     sujet: "Unit 2 · mirror, lamp, old, dirty…",
     unidad: "Unit 2",
