@@ -9,13 +9,13 @@ $("pause").innerHTML = ICONES.pause;
 $("redire").innerHTML = ICONES.hautparleur;
 $("finBandeau").textContent = L.titre;
 
-const FAIRE = { descubre, toca, elige, vrai, letras, papa, cuaderno, palitos, problema, serie, signo, verifica, columnas,
+const FAIRE = { descubre, toca, elige, vrai, senala, letras, papa, cuaderno, palitos, problema, serie, signo, verifica, columnas,
   centena: mCentena, cuenta: mCuenta, cdu: mCdu, mayor: mMayor, mismo: mMismo, oye: mOye, // maths.js, 6 déc. 2026
   tabla: mTabla, operacion: mOperacion, cien: mCien, clasifica: mClasifica, interior: mInterior };
 // Les étapes de la révision de maths (maths.js) : leurs icônes du chemin (28 nov. 2026).
 Object.assign(Deberes.ICONE, { serie: "calcul", signo: "question", verifica: "ok", columnas: "calcul",
   centena: "oeil", cuenta: "palitos", cdu: "calcul", mayor: "question", mismo: "ok", oye: "oreille",
-  tabla: "calcul", operacion: "question", cien: "calcul", clasifica: "question", interior: "question" });
+  tabla: "calcul", operacion: "question", cien: "calcul", clasifica: "question", interior: "question", senala: "oreille" });
 ICONES.drapeau = ICONES.drapeau || Deberes.DRAPEAU; // le bout du chemin : l'arrivée de la mission (29 nov. 2026, avant : le sobre)
 const ETAPES = [...L.etapes, { type: "fin" }];
 $("chemin").innerHTML = ETAPES.map((e) => `<span class="case" role="img" aria-label="${Deberes.nomEtape(e)}" title="${Deberes.nomEtape(e)}">${ICONES[Deberes.ICONE[e.type]]}</span>`).join("");
@@ -251,7 +251,7 @@ async function vrai(e) {
   const file = [...e.questions];
   for (const q of file) {
     vider();
-    const img = cromo({ casa: q.casa }, { nom: false }); img.classList.add("image");
+    const img = cromo(q.img ? { img: q.img } : { casa: q.casa }, { nom: false }); img.classList.add("image");
     const qt = document.createElement("p"); qt.className = "question"; qt.textContent = q.phrase;
     const boutons = document.createElement("div"); boutons.className = "boutons";
     const si = bouton("Sí", "vert"); si.insertAdjacentHTML("afterbegin", ICONES.ok);
@@ -259,7 +259,7 @@ async function vrai(e) {
     boutons.append(si, no);
     scene.append(img, qt, boutons);
     const g = garde([si, no]);
-    g.ouvrir(consigne(e.consigne, () => direSuite([["Where's mum?", LANGUE, .85], [q.phrase, LANGUE, .8], ["¿Es verdad?", "es-ES"]])));
+    g.ouvrir(consigne(e.consigne, () => direSuite([...(q.img ? [] : [["Where's mum?", LANGUE, .85]]), [q.phrase, LANGUE, .8], ["¿Es verdad?", "es-ES"]])));
     const bonne = q.vrai ? si : no;
     let finie = false;
     await new Promise((fini) => [si, no].forEach((b) => b.addEventListener("click", async () => {
@@ -271,10 +271,39 @@ async function vrai(e) {
         await attendre(300); fini();
       } else {
         montrer(bonne); rate(e, "frase", q.phrase);
-        g.reponse(false, direSuite([["Mira bien dónde está mamá.", "es-ES"], [q.vrai ? q.phrase : q.correction, LANGUE, .8]]));
+        g.reponse(false, direSuite([[q.img ? "Mira bien el dibujo." : "Mira bien dónde está mamá.", "es-ES"], [q.vrai ? q.phrase : q.correction, LANGUE, .8]]));
       }
     })));
     if (rejouer()) file.push(q);
+  }
+}
+
+// ---------- Señala en la casa ----------
+// Une grande maison : la voix dit « roof », il touche le toit (comme la fiche « Practica con el dibujo », 3 déc. 2026).
+async function senala(e) {
+  const file = melange(e.zones).slice(0, e.n || e.zones.length);
+  for (const [rang, cible] of file.entries()) {
+    vider();
+    const cadre = document.createElement("div"); cadre.className = "maison-cadre"; cadre.innerHTML = MAISON_ZONES;
+    const mot = document.createElement("p"); mot.className = "mot-trouve"; mot.innerHTML = "&nbsp;";
+    scene.append(cadre, mot);
+    const zones = [...cadre.querySelectorAll(".zone")];
+    const g = garde(zones);
+    await g.ouvrir(consigneSuite(e.consigne, () => direSuite([[e.consigne + ".", "es-ES"], [cible, LANGUE, .8]]),
+      () => direSuite([[cible, LANGUE, .8]]), rang === 0));
+    const bonne = zones.find((z) => z.dataset.z === cible);
+    let finie = false;
+    await new Promise((fini) => zones.forEach((z) => z.addEventListener("click", async () => {
+      if (!g.peut() || finie) return;
+      if (z === bonne) {
+        finie = true; g.reponse(true); z.classList.add("bonne"); mot.textContent = cible; sonBien();
+        await parle(cible); await attendre(500); fini();
+      } else {
+        montrer(bonne); mot.textContent = cible; rate(e, "mot", cible);
+        g.reponse(false, parle(cible)).then(() => { if (!finie) mot.innerHTML = "&nbsp;"; });
+      }
+    })));
+    if (rejouer()) file.push(cible);
   }
 }
 

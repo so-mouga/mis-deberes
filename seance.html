@@ -58,6 +58,14 @@
 
   /* What's this? */
   .image{width:min(250px,70%,30vh);align-self:center}
+  /* Señala en la casa (Unit 2, 3 déc. 2026) */
+  .maison-cadre{background:#fff;border-radius:18px;padding:8px;margin-top:6px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  .maison-cadre svg{display:block;width:100%;height:auto}
+  .maison-z .zone{cursor:pointer;transition:opacity .3s}
+  .maison-z .zone.bonne{filter:drop-shadow(0 0 6px #F2B90F) drop-shadow(0 0 3px #F2B90F)}
+  .maison-z .zone.montre{animation:clignote .6s ease-in-out 4}
+  @keyframes clignote{50%{opacity:.25}}
+  .mot-trouve{text-align:center;font-size:34px;font-weight:900;color:var(--jaune);margin-top:10px;min-height:44px}
   .cromo.image.en-piece{width:min(320px,88%,48vh)} /* une personne dans une pièce : image large (Unit 2) */
   .mots{display:flex;flex-direction:column;gap:12px;margin-top:auto}
   .mot{min-height:clamp(52px,8.5vh,64px);border-radius:32px;background:#fff;color:var(--marine);font-size:26px;font-weight:800;box-shadow:0 5px 0 #B9C7EA;transition:transform .2s var(--ease),background .3s,opacity .3s,box-shadow .25s}
@@ -404,13 +412,13 @@
   <a class="gros" id="finBouton" href="index.html" hidden>Ver mi álbum</a>
 </section>
 
-<script src="commun.js?v=13"></script>
-<script src="lecons.js?v=15"></script>
+<script src="commun.js?v=14"></script>
+<script src="lecons.js?v=16"></script>
 <script src="maths.js?v=19"></script>
 <script src="animaux.js?v=12"></script>
 <script src="sync.js?v=8"></script>
 <script src="deberes.js?v=13"></script>
 <script src="mini-parties.js?v=6"></script>
-<script src="moteur.js?v=33"></script>
+<script src="moteur.js?v=34"></script>
 </body>
 </html>

@@ -135,6 +135,37 @@ function dansPiece(cle) {
   return `<svg viewBox="0 0 160 80">${place(DESSINS[piece], 4, 96)}${place(DESSINS[qui], 102, 54)}</svg>`;
 }
 
+// Fiche « Practica con el dibujo » (3 déc. 2026) : la maison vue de dehors, et les objets de la vieille maison.
+const PALE = 'stroke="#9FB0D0" stroke-width="2.5" stroke-linejoin="round" fill="none"';
+const BOUE = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#7A4B22"/>`).join("");
+const VOITURE = (sale) => `<svg viewBox="0 0 100 80"><path d="M8 58V46c0-4 3-7 7-7h10l10-13h28l12 13h10c4 0 7 3 7 7v12z" fill="#E0453F" ${D}/><path d="M38 30h11v9H30zM55 30h7l8 9H55z" fill="#9CC3F5" ${D} stroke-width="2"/><circle cx="27" cy="60" r="9" fill="#1E2A44"/><circle cx="27" cy="60" r="3.5" fill="#C9CED3"/><circle cx="74" cy="60" r="9" fill="#1E2A44"/><circle cx="74" cy="60" r="3.5" fill="#C9CED3"/>${sale ? BOUE([[14, 52, 3], [20, 46, 2.5], [44, 50, 4], [52, 44, 2.5], [62, 52, 3.5], [86, 48, 3], [40, 34, 2], [90, 54, 2]]) + `<path d="M8 74c6-4 14-4 20 0s14 4 20 0 14-4 20 0 14 4 22 0" fill="none" stroke="#7A4B22" stroke-width="3" stroke-linecap="round"/>` : `<path d="M84 30l3-6 3 6M80 24l2-3M92 24l-2-3" fill="none" stroke="#F2B90F" stroke-width="2.5" stroke-linecap="round"/>`}</svg>`;
+Object.assign(DESSINS, {
+  roof: `<svg viewBox="0 0 100 80"><rect x="22" y="40" width="56" height="34" ${PALE}/><rect x="44" y="54" width="12" height="20" ${PALE}/><path d="M10 44 50 10l40 34z" fill="#E0453F" ${D}/><path d="M24 34h52M36 24h28" fill="none" stroke="#1E2A44" stroke-width="2"/></svg>`,
+  window: `<svg viewBox="0 0 100 80"><rect x="20" y="10" width="60" height="56" rx="3" fill="#9CC3F5" ${D}/><path d="M50 10v56M20 38h60" ${D}/><path d="M28 18l10-0M28 24l6 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="14" y="66" width="72" height="7" rx="2" fill="#fff" ${D}/></svg>`,
+  door: `<svg viewBox="0 0 100 80"><rect x="30" y="6" width="40" height="68" rx="3" fill="#8A5A2E" ${D}/><rect x="38" y="14" width="24" height="16" rx="2" fill="#9CC3F5" ${D} stroke-width="2"/><rect x="38" y="38" width="24" height="28" rx="2" fill="none" ${D} stroke-width="2"/><circle cx="63" cy="44" r="3" fill="#F2B90F" ${D} stroke-width="2"/><path d="M22 74h56" ${D}/></svg>`,
+  garden: `<svg viewBox="0 0 100 80"><path d="M6 30v30M18 30v30M30 30v30M6 28l0-4 0 4M4 36h28M4 50h28" fill="none" ${D} stroke-width="2.5"/><rect x="4" y="56" width="92" height="20" rx="3" fill="#7BC86C" ${D}/>${[[46, 42, "#F28AB2"], [62, 36, "#F2B90F"], [78, 44, "#E0453F"], [88, 34, "#F28AB2"]].map(([x, y, c]) => `<path d="M${x} 58V${y + 6}" ${D} stroke-width="2.5"/><g fill="${c}" ${D} stroke-width="2"><circle cx="${x - 4}" cy="${y}" r="4"/><circle cx="${x + 4}" cy="${y}" r="4"/><circle cx="${x}" cy="${y - 4}" r="4"/><circle cx="${x}" cy="${y + 4}" r="4"/></g><circle cx="${x}" cy="${y}" r="2.5" fill="#F2B90F"/>`).join("")}</svg>`,
+  tree: `<svg viewBox="0 0 100 80"><path d="M44 76V48h12v28z" fill="#8A5A2E" ${D}/><path d="M50 4c14 0 22 8 22 16 8 2 12 8 12 15 0 10-9 16-20 16H36c-11 0-20-6-20-16 0-7 4-13 12-15 0-8 8-16 22-16z" fill="#3BA548" ${D}/><circle cx="38" cy="30" r="3" fill="#E0453F"/><circle cx="60" cy="22" r="3" fill="#E0453F"/><circle cx="64" cy="40" r="3" fill="#E0453F"/><path d="M30 76h40" ${D}/></svg>`,
+  mirror: `<svg viewBox="0 0 100 80"><ellipse cx="50" cy="40" rx="27" ry="35" fill="#E8B04A" ${D}/><ellipse cx="50" cy="40" rx="20" ry="28" fill="#DFF5F9" ${D}/><path d="M40 24 52 14M40 36l18-16M46 46l14-12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  picture: `<svg viewBox="0 0 100 80"><path d="M38 12 50 4l12 8" fill="none" ${D} stroke-width="2"/><rect x="14" y="12" width="72" height="60" rx="3" fill="#E8B04A" ${D}/><rect x="22" y="20" width="56" height="44" fill="#BFE3FF" ${D} stroke-width="2"/><circle cx="64" cy="31" r="6" fill="#F2B90F" ${D} stroke-width="2"/><path d="M22 64l18-24 12 14 8-8 18 18z" fill="#3BA548" ${D} stroke-width="2"/></svg>`,
+  lamp: `<svg viewBox="0 0 100 80"><path d="M30 38h40L60 8H40z" fill="#F2B90F" ${D}/><path d="M50 38v28" ${D} stroke-width="4"/><path d="M34 74c0-6 7-9 16-9s16 3 16 9z" fill="#3F72CF" ${D}/><path d="M22 46l-6 6M78 46l6 6M50 46v6" stroke="#F2B90F" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  car: VOITURE(false),
+  "car-dirty": VOITURE(true),
+  // old : un vieux fauteuil (rapiécé, ressort qui sort, toile d'araignée), comme sur la fiche.
+  old: `<svg viewBox="0 0 100 80"><path d="M2 4l14 0M2 4l12 12M2 4l0 14M5 10l7-1 0 7" fill="none" stroke="#8A97B5" stroke-width="1.5"/><rect x="22" y="14" width="56" height="34" rx="8" fill="#9C8A6E" ${D}/><rect x="12" y="34" width="16" height="32" rx="6" fill="#9C8A6E" ${D}/><rect x="72" y="34" width="16" height="32" rx="6" fill="#9C8A6E" ${D}/><rect x="26" y="46" width="48" height="16" rx="4" fill="#B3A285" ${D}/><path d="M16 66v8M84 66v6" ${D} stroke-width="4"/><rect x="34" y="20" width="14" height="12" fill="#C9773A" ${D} stroke-width="2" stroke-dasharray="3 2"/><path d="M58 48c0-6 6-6 6-1s6 5 6-1" fill="none" stroke="#1E2A44" stroke-width="2"/><path d="M62 18l4 10-3 6" fill="none" stroke="#1E2A44" stroke-width="2"/></svg>`,
+  // dirty : une camiseta pleine de boue.
+  dirty: `<svg viewBox="0 0 100 80"><path d="M36 8 22 14 8 30l12 9 6-6v41h48V33l6 6 12-9-14-16-14-6c-2 6-7 9-14 9s-12-3-14-9z" fill="#fff" ${D}/>${BOUE([[38, 40, 5], [48, 46, 3], [60, 34, 4], [62, 58, 6], [40, 62, 3.5], [18, 30, 3], [76, 22, 2.5], [52, 26, 2]])}<path d="M84 6c2 3-2 4 0 7M92 10c2 3-2 4 0 7" fill="none" stroke="#7A4B22" stroke-width="2" stroke-linecap="round"/></svg>`,
+});
+// La grande maison de l'étape « señala » : chaque partie est une zone à toucher (data-z).
+const MAISON_ZONES = `<svg viewBox="0 0 320 240" class="maison-z">
+  <g class="zone" data-z="garden"><rect x="2" y="190" width="316" height="48" rx="6" fill="#7BC86C" ${D}/>${[[20, 206, "#F28AB2"], [44, 220, "#F2B90F"], [212, 214, "#E0453F"], [300, 222, "#F28AB2"]].map(([x, y, c]) => `<g fill="${c}" ${D} stroke-width="2"><circle cx="${x - 5}" cy="${y}" r="5"/><circle cx="${x + 5}" cy="${y}" r="5"/><circle cx="${x}" cy="${y - 5}" r="5"/><circle cx="${x}" cy="${y + 5}" r="5"/></g><circle cx="${x}" cy="${y}" r="3" fill="#F2B90F"/>`).join("")}</g>
+  <rect x="44" y="100" width="164" height="96" fill="#F6E3B4" ${D}/>
+  <g class="zone" data-z="chimney"><rect x="154" y="30" width="26" height="54" fill="#B5651D" ${D}/><rect x="149" y="24" width="36" height="10" fill="#B5651D" ${D}/></g>
+  <g class="zone" data-z="roof"><path d="M24 108 126 34l102 74z" fill="#E0453F" ${D}/><path d="M48 92h156M76 70h100M104 50h44" fill="none" stroke="#1E2A44" stroke-width="2.5"/></g>
+  <g class="zone" data-z="window"><rect x="60" y="118" width="58" height="46" rx="3" fill="#9CC3F5" ${D}/><path d="M89 118v46M60 141h58" ${D}/><rect x="54" y="164" width="70" height="8" rx="2" fill="#fff" ${D}/></g>
+  <g class="zone" data-z="door"><rect x="140" y="126" width="46" height="70" rx="3" fill="#8A5A2E" ${D}/><circle cx="178" cy="164" r="4" fill="#F2B90F" ${D} stroke-width="2"/><rect x="149" y="134" width="28" height="16" rx="2" fill="#9CC3F5" ${D} stroke-width="2"/></g>
+  <g class="zone" data-z="tree"><path d="M260 198v-86h18v86z" fill="#8A5A2E" ${D}/><path d="M269 46c22 0 34 12 34 26 10 4 14 12 14 22 0 16-14 26-30 26h-36c-16 0-30-10-30-26 0-10 4-18 14-22 0-14 12-26 34-26z" fill="#3BA548" ${D}/></g>
+</svg>`;
+
 // Maison en coupe (4 pièces) avec maman dans une pièce.
 const PIECES = { bedroom: [10, 24], bathroom: [50, 24], kitchen: [10, 56], "living room": [50, 56] };
 const MEUBLE = {

@@ -432,5 +432,96 @@ const LECONS = {
         items: ["hall", "dining room", "living room", "bathroom", "kitchen", "bedroom", "house", "flat"].map((m) => ({ img: m, nom: m, voz: m })) },
     ],
   },
+  // Fiche « Practica con el dibujo » du 3 déc. 2026 (devoirs/2026-12-03-anglais/2-house-words.jpg), 1re moitié : dehors.
+  "en-fuera": {
+    titre: "Inglés · Outside the house",
+    court: "Inglés",
+    sujet: "Unit 2 · roof, window, door, tree…",
+    unidad: "Unit 2",
+    langue: "en-GB",
+    cromos: ["tree", "garden", "window", "door"].map((m) => ({ img: m, nom: m })),
+    etapes: [
+      { type: "descubre", consigne: "Mira y escucha", items: [
+        { img: "roof", nom: "roof", es: "el tejado", voz: "roof" },
+        { img: "chimney", nom: "chimney", es: "la chimenea", voz: "chimney" },
+        { img: "window", nom: "window", es: "la ventana", voz: "window" },
+        { img: "door", nom: "door", es: "la puerta", voz: "door" },
+        { img: "garden", nom: "garden", es: "el jardín", voz: "garden" },
+        { img: "tree", nom: "tree", es: "el árbol", voz: "tree" },
+      ] },
+      { type: "toca", consigne: "Escucha y toca el dibujo", n: 5,
+        items: ["roof", "chimney", "window", "door", "garden", "tree"].map((m) => ({ img: m, nom: m, voz: m })) },
+      { type: "senala", consigne: "Toca en la casa", zones: ["roof", "chimney", "window", "door", "garden", "tree"] },
+      { type: "elige", consigne: "What's this? · ¿Qué es?", questions: [
+        { img: "roof", q: "What's this?", bonne: "roof", autres: ["chimney", "door"] },
+        { img: "window", q: "What's this?", bonne: "window", autres: ["door", "garden"] },
+        { img: "garden", q: "What's this?", bonne: "garden", autres: ["tree", "roof"] },
+      ] },
+      { type: "letras", consigne: "Completa la palabra", mots: [
+        { item: { img: "roof" }, mot: "roof", trous: "r__f" },
+        { item: { img: "door" }, mot: "door", trous: "d__r" },
+        { item: { img: "tree" }, mot: "tree", trous: "tr__" },
+        { item: { img: "window" }, mot: "window", trous: "w_nd_w" },
+        { item: { img: "garden" }, mot: "garden", trous: "g_rd_n" },
+      ] },
+      { type: "papa", questions: [
+        { q: "What's this?", item: { img: "roof" }, r: "It's a roof." },
+        { q: "¿Cómo se dice «la ventana» en inglés?", r: "window" },
+        { q: "¿Cómo se dice «el jardín» en inglés?", r: "garden" },
+      ] },
+      { type: "cuaderno", consigne: "Dictado", dictee: true, tirage: 4,
+        voz: "Dictado. Escucha y escribe cada palabra en tu cuaderno, sin mirar.",
+        items: ["roof", "chimney", "window", "door", "garden", "tree"].map((m) => ({ img: m, nom: m, voz: m })) },
+    ],
+  },
+
+  // Même fiche, 2e moitié : les objets de la vieille maison, old et dirty.
+  "en-vieja": {
+    titre: "Inglés · The old house",
+    court: "Inglés",
+    sujet: "Unit 2 · mirror, lamp, old, dirty…",
+    unidad: "Unit 2",
+    langue: "en-GB",
+    cromos: ["mirror", "lamp", "car", "picture"].map((m) => ({ img: m, nom: m })),
+    etapes: [
+      { type: "descubre", consigne: "Mira y escucha", items: [
+        { img: "mirror", nom: "mirror", es: "el espejo", voz: "mirror" },
+        { img: "picture", nom: "picture", es: "el cuadro", voz: "picture" },
+        { img: "lamp", nom: "lamp", es: "la lámpara", voz: "lamp" },
+        { img: "car", nom: "car", es: "el coche", voz: "car" },
+        { img: "old", nom: "old", es: "viejo, como este sillón", voz: "old" },
+        { img: "dirty", nom: "dirty", es: "sucio, con barro", voz: "dirty" },
+      ] },
+      { type: "toca", consigne: "Escucha y toca el dibujo", n: 5,
+        items: ["mirror", "picture", "lamp", "car", "old", "dirty"].map((m) => ({ img: m, nom: m, voz: m })) },
+      { type: "elige", consigne: "What's this? · ¿Qué es?", questions: [
+        { img: "mirror", q: "What's this?", bonne: "mirror", autres: ["picture", "window"] },
+        { img: "lamp", q: "What's this?", bonne: "lamp", autres: ["car", "mirror"] },
+        { img: "dirty", q: "Old or dirty?", dire: [["Old or dirty?", "en-GB", .85]], bonne: "dirty", autres: ["old"] },
+        { img: "old", q: "Old or dirty?", dire: [["Old or dirty?", "en-GB", .85]], bonne: "old", autres: ["dirty"] },
+      ] },
+      { type: "vrai", consigne: "¿Es verdad?", questions: [
+        { img: "car-dirty", phrase: "The car is dirty.", vrai: true },
+        { img: "car", phrase: "The car is dirty.", vrai: false, correction: "The car isn't dirty." },
+        { img: "picture", phrase: "It's a mirror.", vrai: false, correction: "It's a picture." },
+        { img: "lamp", phrase: "It's a lamp.", vrai: true },
+      ] },
+      { type: "letras", consigne: "Completa la palabra", mots: [
+        { item: { img: "lamp" }, mot: "lamp", trous: "l_mp" },
+        { item: { img: "old" }, mot: "old", trous: "o_d" },
+        { item: { img: "dirty" }, mot: "dirty", trous: "d_rty" },
+        { item: { img: "mirror" }, mot: "mirror", trous: "m_rr_r" },
+        { item: { img: "picture" }, mot: "picture", trous: "p_ct_re" },
+      ] },
+      { type: "papa", questions: [
+        { q: "What's this?", item: { img: "mirror" }, r: "It's a mirror." },
+        { q: "¿Cómo se dice «sucio» en inglés?", r: "dirty" },
+        { q: "¿Cómo se dice «viejo» en inglés?", r: "old" },
+      ] },
+      { type: "cuaderno", consigne: "Dictado", dictee: true, tirage: 4,
+        voz: "Dictado. Escucha y escribe cada palabra en tu cuaderno, sin mirar.",
+        items: ["mirror", "picture", "lamp", "car", "old", "dirty"].map((m) => ({ img: m, nom: m, voz: m })) },
+    ],
+  },
 };
 // La séance du jour n'est plus écrite ici : elle est choisie par deberes.js, selon les réglages des parents.
