@@ -100,6 +100,10 @@
   .catalogue .tu .lista{color:#7A4F00}
   .catalogue .tu .ctl{color:#9A3A00}
   /* Des tuiles claires (lisibles sur le fond bleu), teintées selon la matière */
+  .catalogue .tu{position:relative}
+  .catalogue .tu .nuevo{position:absolute;top:-7px;right:8px;background:#1A6B3A;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:9px;box-shadow:0 2px 0 rgba(10,20,50,.3)}
+  .catalogue .otros{font-size:13px;font-weight:800;opacity:.9;margin:10px 0 2px}
+  .catalogue .tu.pale{opacity:.6;box-shadow:none}
   .catalogue .tu.fr{background:#DDE7FF}.catalogue .tu.en{background:#FFE1EC}.catalogue .tu.ma{background:#FFF0C2}
   .gate-calc{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
   .gate-calc[hidden]{display:none}
@@ -201,13 +205,24 @@
       const ids = Object.keys(LECONS).filter((k) => k !== Deberes.REPASO && Deberes.matiereDe(k) === m);
       if (!ids.length) return "";
       const unites = [...new Set(ids.map((k) => LECONS[k].unidad).filter(Boolean))];
-      const tuiles = ids.map((k) => {
-        const e = Deberes.etatLecon(temas[k], hoy);
+      // 7 déc. 2026 (Kevin) : d'abord ce que les parents ont coché, du plus récent au plus ancien (« ¡nuevo! » 7 jours) ;
+      // les autres plus bas sous « Otros temas », plus pâles ; ceux dont le contrôle est passé en dernier.
+      const E = (k) => Deberes.etatLecon(temas[k], hoy);
+      const recent = (a, b) => (LECONS[b].ajoutee || "").localeCompare(LECONS[a].ajoutee || "") || ids.indexOf(a) - ids.indexOf(b);
+      const coches = ids.filter((k) => E(k).programme).sort(recent);
+      const autres = ids.filter((k) => !E(k).programme).sort((a, b) => (E(a).passe ? 1 : 0) - (E(b).passe ? 1 : 0) || recent(a, b));
+      const nuevo = (k) => { const d = LECONS[k].ajoutee; if (!d) return false; const n = Math.round((new Date(hoy + "T12:00") - new Date(d + "T12:00")) / 864e5); return n >= 0 && n < 7; };
+      const tuile = (k, pale) => {
+        const e = E(k);
         const tag = h[k] === hoy ? `<small class="ok">✓ hecho hoy</small>`
           : enLista.has(k) ? `<small class="lista">● en la lista</small>`
           : e.examen && e.jours !== null && e.jours <= 7 ? `<small class="ctl">control ${Deberes.quand(e.examen, hoy)}</small>` : "";
-        return `<button class="tu ${m}" data-lecon="${k}">${echapper(Deberes.nomMission(k).sujet || LECONS[k].titre)}${tag}</button>`;
-      }).join("");
+        const neuf = !pale && nuevo(k) ? `<b class="nuevo">¡nuevo!</b>` : "";
+        return `<button class="tu ${m}${pale ? " pale" : ""}" data-lecon="${k}">${neuf}${echapper(Deberes.nomMission(k).sujet || LECONS[k].titre)}${tag}</button>`;
+      };
+      const tuiles = coches.length
+        ? coches.map((k) => tuile(k, false)).join("") + (autres.length ? `</div><div class="otros">Otros temas</div><div class="tuiles">` + autres.map((k) => tuile(k, true)).join("") : "")
+        : autres.map((k) => tuile(k, false)).join("");
       return `<div class="mat"><i style="background:${couleur}"></i>${nom}${unites.length === 1 ? " · " + echapper(unites[0]) : ""}</div><div class="tuiles">${tuiles}</div>`;
     }).join("");
   }
